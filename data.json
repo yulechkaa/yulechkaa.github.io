@@ -1,28 +1,28 @@
 {
-  "rhyme": "пирожкулечка",
-  "mood": "дымчато-ласковое",
-  "concept": "Румяный пирожок с золотистой трещинкой корочки парит в нижней трети листа, источая мягкое тепловое свечение, а вверх от него медленно поднимается прозрачная дымка пара, расплываясь в глубокой лиловой ",
+  "rhyme": "кофеюлечка",
+  "mood": "сонно-согревающее",
+  "concept": "Дымящаяся чашка кофе в правом углу листа светится тёплым золотистым сиянием, а её пар медленно поднимается спиральными лентами сквозь прохладную молочную дымку ноябрьского утра, тающую у краёв листа.",
   "palette": [
-    "#c97b3d",
-    "#2b2440",
-    "#f3d9a0"
+    "#5a3825",
+    "#e8c39e",
+    "#8a94a6"
   ],
   "style": "dusk",
-  "art": "rays",
-  "font": "prata",
-  "anim": "drop",
+  "art": "waves",
+  "font": "playfair",
+  "anim": "glow",
   "verse": [
-    "В сумерках ноября станет теплей,",
-    "Юлечка-пирожкулечка, сердце согрей."
+    "Когда ноябрь в тумане сонном тает,",
+    "Нас Юлечка-кофеюлечка согревает."
   ],
   "verse_tts": [
-    "В сумерках ноября станет теплей,",
-    "+Юлечка, пирожк+улечка, сердце согрей."
+    "Когда ноябрь в тумане сонном тает,",
+    "Нас +Юлечка, кофе+юлечка согревает."
   ],
-  "image": "art/2026-11-28.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-11-28",
-  "audio": "audio/2026-11-28-4aad57529299.mp3"
+  "scene": "(function(){\n  let t = 0;\n  function rand(a,b){ return a + Math.random()*(b-a); }\n  function hexAlpha(hex, alpha){\n    const h = hex.replace('#','');\n    const r = parseInt(h.substring(0,2),16);\n    const g = parseInt(h.substring(2,4),16);\n    const b = parseInt(h.substring(4,6),16);\n    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';\n  }\n  function makeSteam(randomStart){\n    return {\n      offX: rand(-18,18),\n      age: randomStart ? rand(0,220) : 0,\n      maxAge: rand(150,270),\n      wobbleFreq: rand(0.3,0.9),\n      wobblePhase: rand(0,Math.PI*2),\n      wobbleAmp: rand(8,30),\n      size: rand(3,8)\n    };\n  }\n  const particles = [];\n  const NUM = 70;\n  for (let i=0;i<NUM;i++){ particles.push(makeSteam(true)); }\n  const fogs = [];\n  for (let i=0;i<6;i++){\n    fogs.push({ x: Math.random(), y: Math.random()*0.35, r: rand(0.15,0.3), phase: rand(0,Math.PI*2), speed: rand(0.05,0.12), side: Math.random()<0.5?-1:1 });\n  }\n  for (let i=0;i<4;i++){\n    fogs.push({ x: Math.random()<0.5?rand(0,0.12):rand(0.88,1), y: rand(0.4,0.95), r: rand(0.12,0.22), phase: rand(0,Math.PI*2), speed: rand(0.04,0.09), side: Math.random()<0.5?-1:1 });\n  }\n  function drawFog(){\n    const w = W(), h = H();\n    fogs.forEach(function(f){\n      const cx = f.x*w + Math.sin(t*f.speed+f.phase)*w*0.03*f.side;\n      const cy = f.y*h + Math.cos(t*f.speed*0.7+f.phase)*h*0.02;\n      const rad = f.r*Math.max(w,h);\n      const g = ctx.createRadialGradient(cx,cy,0,cx,cy,rad);\n      const col = PALETTE[2];\n      g.addColorStop(0, hexAlpha(col,0.22));\n      g.addColorStop(1, hexAlpha(col,0));\n      ctx.fillStyle = g;\n      ctx.beginPath();\n      ctx.arc(cx,cy,rad,0,Math.PI*2);\n      ctx.fill();\n    });\n  }\n  function drawCup(){\n    const w = W(), h = H();\n    const cx = w*0.78, cy = h*0.80;\n    const cupW = Math.min(w,h)*0.22;\n    const cupH = cupW*0.62;\n    ctx.save();\n    ctx.translate(cx,cy);\n    const glow = 0.5+0.5*Math.sin(t*0.6);\n    ctx.beginPath();\n    ctx.ellipse(0, cupH*0.52, cupW*0.78, cupW*0.16, 0,0,Math.PI*2);\n    ctx.fillStyle = hexAlpha(PALETTE[1], 0.35);\n    ctx.fill();\n    ctx.beginPath();\n    ctx.moveTo(-cupW*0.42, -cupH*0.34);\n    ctx.quadraticCurveTo(-cupW*0.5, cupH*0.42, -cupW*0.3, cupH*0.42);\n    ctx.lineTo(cupW*0.3, cupH*0.42);\n    ctx.quadraticCurveTo(cupW*0.5, cupH*0.42, cupW*0.42, -cupH*0.34);\n    ctx.closePath();\n    const cupGrad = ctx.createLinearGradient(0,-cupH*0.34,0,cupH*0.42);\n    cupGrad.addColorStop(0, hexAlpha(PALETTE[1], 0.9));\n    cupGrad.addColorStop(1, hexAlpha(PALETTE[1], 0.55));\n    ctx.fillStyle = cupGrad;\n    ctx.shadowColor = hexAlpha(PALETTE[1], 0.5+0.2*glow);\n    ctx.shadowBlur = 25;\n    ctx.fill();\n    ctx.shadowBlur = 0;\n    ctx.beginPath();\n    ctx.ellipse(cupW*0.55, -cupH*0.02, cupW*0.16, cupH*0.26, 0, -Math.PI*0.4, Math.PI*0.6);\n    ctx.lineWidth = cupW*0.09;\n    ctx.strokeStyle = hexAlpha(PALETTE[1], 0.75);\n    ctx.lineCap = 'round';\n    ctx.stroke();\n    ctx.beginPath();\n    ctx.ellipse(0, -cupH*0.34, cupW*0.41, cupW*0.13, 0,0,Math.PI*2);\n    const coffeeGrad = ctx.createRadialGradient(0,-cupH*0.34,2, 0,-cupH*0.34, cupW*0.41);\n    coffeeGrad.addColorStop(0, hexAlpha(PALETTE[0], 0.95));\n    coffeeGrad.addColorStop(1, hexAlpha(PALETTE[0], 0.7));\n    ctx.fillStyle = coffeeGrad;\n    ctx.fill();\n    ctx.beginPath();\n    ctx.ellipse(-cupW*0.08, -cupH*0.37, cupW*0.12, cupW*0.045, -0.3,0,Math.PI*2);\n    ctx.fillStyle = hexAlpha(PALETTE[1], 0.5*glow+0.15);\n    ctx.fill();\n    ctx.restore();\n  }\n  function drawSteam(){\n    const w = W(), h = H();\n    const cupX = w*0.78;\n    const cupW = Math.min(w,h)*0.22;\n    const cupH = cupW*0.62;\n    const cupTopY = h*0.80 - cupH*0.34;\n    particles.forEach(function(p){\n      p.age += 1;\n      if (p.age > p.maxAge){ Object.assign(p, makeSteam(false)); }\n      const progress = p.age / p.maxAge;\n      const riseY = cupTopY - progress * h*0.42;\n      const wob = Math.sin(t*p.wobbleFreq + p.wobblePhase + progress*4) * p.wobbleAmp * (0.3+progress);\n      const px = cupX + p.offX + wob;\n      const alpha = Math.sin(progress*Math.PI) * 0.4;\n      const size = p.size * (0.6+progress*1.4);\n      const g = ctx.createRadialGradient(px, riseY, 0, px, riseY, size*3);\n      g.addColorStop(0, hexAlpha(PALETTE[1], alpha*0.9));\n      g.addColorStop(1, hexAlpha(PALETTE[1], 0));\n      ctx.fillStyle = g;\n      ctx.beginPath();\n      ctx.arc(px, riseY, size*3, 0, Math.PI*2);\n      ctx.fill();\n    });\n  }\n  function loop(){\n    t += 0.016;\n    const w = W(), h = H();\n    ctx.clearRect(0,0,w,h);\n    drawFog();\n    drawCup();\n    drawSteam();\n    requestAnimationFrame(loop);\n  }\n  loop();\n})();",
+  "date": "2026-11-29",
+  "audio": "audio/2026-11-29-15439c8f088e.mp3"
 }
