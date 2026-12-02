@@ -1,28 +1,28 @@
 {
-  "rhyme": "декабрюлечка",
-  "mood": "вьюжно-ликующее",
-  "concept": "Силуэт кружащейся в лёгком вальсе девушки вырезан тонким кружевом из морозного воздуха в верхней трети листа, а внизу россыпь резных снежинок-вытынанок разлетается по тёмно-синему небу, словно застывш",
+  "rhyme": "звездочкулечка",
+  "mood": "благоговейно-нежное",
+  "concept": "Две бережно сложенные ладони в верхней трети листа держат крошечную пульсирующую звезду, а от неё вниз тянутся тончайшие нити созвездий, медленно рассыпающиеся в нижней трети мягкой звёздной пылью над",
   "palette": [
-    "#1b2a4a",
-    "#eef3fb",
-    "#c9a0d6"
+    "#1b1f3b",
+    "#f0c987",
+    "#d8c6e8"
   ],
-  "style": "frost",
+  "style": "dusk",
   "art": "constellation",
-  "font": "marck",
-  "anim": "glow",
+  "font": "caveat",
+  "anim": "cascade",
   "verse": [
-    "Пришла зима, и закружилась наша Юлечка-декабрюлечка,",
-    "Снежинки падают на плечи, словно лёгкая затеечка."
+    "Светит над миром Юлечка-звездочкулечка,",
+    "Сердце моё нежно в ладонях балуя."
   ],
   "verse_tts": [
-    "Пришла зима, и закружилась наша +Юлечка, декабр+юлечка,",
-    "Снежинки падают на плечи, словно лёгкая затеечка."
+    "Светит над миром +Юлечка, звездочк+улечка,",
+    "Сердце моё нежно в ладонях балуя."
   ],
-  "image": "art/2026-12-01.webp",
+  "image": "art/2026-12-03.webp",
   "video": "",
   "svg": "",
-  "scene": "const W_=W, H_=H;\nlet flakes=[];\nconst N=140;\nfunction rnd(a,b){return a+Math.random()*(b-a);}\nfor(let i=0;i<N;i++){\n  flakes.push({\n    x:Math.random()*W_(),\n    y:Math.random()*H_(),\n    r:rnd(0.6,2.6),\n    speed:rnd(6,22),\n    drift:rnd(-0.4,0.4),\n    phase:Math.random()*Math.PI*2,\n    freq:rnd(0.3,0.9),\n    tail:[],\n    opacity:rnd(0.3,0.85)\n  });\n}\nlet t=0;\nfunction pick(i){return PALETTE[i%PALETTE.length];}\nfunction frame(){\n  t+=0.016;\n  const w=W_(), h=H_();\n  const cx=w/2, cy=h/2;\n  const safeR=Math.min(w,h)*0.26;\n  ctx.clearRect(0,0,w,h);\n  for(const f of flakes){\n    f.y += f.speed*0.016;\n    f.x += Math.sin(t*f.freq+f.phase)*f.drift*0.6;\n    if(f.y>h+10){ f.y=-10; f.x=Math.random()*w; }\n    if(f.x<-10) f.x=w+10;\n    if(f.x>w+10) f.x=-10;\n\n    const dx=f.x-cx, dy=f.y-cy;\n    const dist=Math.sqrt(dx*dx+dy*dy);\n    let alpha=f.opacity;\n    if(dist<safeR){\n      alpha *= Math.max(0.08, dist/safeR*0.5);\n    }\n\n    f.tail.push({x:f.x,y:f.y});\n    if(f.tail.length>5) f.tail.shift();\n\n    ctx.beginPath();\n    for(let i=0;i<f.tail.length;i++){\n      const p=f.tail[i];\n      const a=alpha*(i/f.tail.length)*0.4;\n      ctx.fillStyle = hexA(pick(0), a*0.5);\n      ctx.beginPath();\n      ctx.arc(p.x,p.y,f.r*0.7,0,Math.PI*2);\n      ctx.fill();\n    }\n\n    ctx.save();\n    ctx.shadowColor = pick(2);\n    ctx.shadowBlur = 6;\n    ctx.fillStyle = hexA('#ffffff', alpha);\n    ctx.beginPath();\n    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n  }\n\n  // мягкие дальние блики-звёзды по краям\n  for(let i=0;i<3;i++){\n    const sx = (Math.sin(t*0.15+i*2)*0.5+0.5)*w*0.9+w*0.05;\n    const sy = (Math.cos(t*0.12+i*3)*0.5+0.5)*h*0.25 + (i%2===0?0:h*0.7);\n    const g = ctx.createRadialGradient(sx,sy,0,sx,sy,40);\n    g.addColorStop(0, hexA(pick(2),0.18));\n    g.addColorStop(1, hexA(pick(2),0));\n    ctx.fillStyle=g;\n    ctx.beginPath();\n    ctx.arc(sx,sy,40,0,Math.PI*2);\n    ctx.fill();\n  }\n\n  requestAnimationFrame(frame);\n}\nfunction hexA(hex, a){\n  let c = hex.replace('#','');\n  if(c.length===3) c=c.split('').map(x=>x+x).join('');\n  const r=parseInt(c.substring(0,2),16);\n  const g=parseInt(c.substring(2,4),16);\n  const b=parseInt(c.substring(4,6),16);\n  return `rgba(${r},${g},${b},${a})`;\n}\nrequestAnimationFrame(frame);",
-  "date": "2026-12-01",
-  "audio": "audio/2026-12-01-59a588bfd3ee.mp3"
+  "scene": "",
+  "date": "2026-12-03",
+  "audio": "audio/2026-12-03-1efa8914e52e.mp3"
 }
