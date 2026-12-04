@@ -1,28 +1,28 @@
 {
-  "rhyme": "звездочкулечка",
-  "mood": "благоговейно-нежное",
-  "concept": "Две бережно сложенные ладони в верхней трети листа держат крошечную пульсирующую звезду, а от неё вниз тянутся тончайшие нити созвездий, медленно рассыпающиеся в нижней трети мягкой звёздной пылью над",
+  "rhyme": "инеюлечка",
+  "mood": "хрустально-озорное",
+  "concept": "Иней прорастает тонкими кружевными ветвями от краёв листа внутрь, будто мороз рисует на стекле карниза свой невесомый узор, а середина листа остаётся чистым морозным дыханием — тихим местом для зимнег",
   "palette": [
-    "#1b1f3b",
-    "#f0c987",
-    "#d8c6e8"
+    "#0e2340",
+    "#eafbff",
+    "#9fe8d8"
   ],
-  "style": "dusk",
-  "art": "constellation",
-  "font": "caveat",
-  "anim": "cascade",
+  "style": "frost",
+  "art": "lattice",
+  "font": "comfortaa",
+  "anim": "blur",
   "verse": [
-    "Светит над миром Юлечка-звездочкулечка,",
-    "Сердце моё нежно в ладонях балуя."
+    "Сверкая, ложится мороз на карниз,",
+    "Ты, Юлечка-инеюлечка, — мой зимний сюрприз."
   ],
   "verse_tts": [
-    "Светит над миром +Юлечка, звездочк+улечка,",
-    "Сердце моё нежно в ладонях балуя."
+    "Сверкая, ложится мороз на карниз,",
+    "Ты, +Юлечка, ине+юлечка, — мой зимний сюрприз."
   ],
-  "image": "art/2026-12-03.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-12-03",
-  "audio": "audio/2026-12-03-1efa8914e52e.mp3"
+  "scene": "(function(){\n  const cw = W(), ch = H();\n  const minDim = Math.min(cw,ch);\n  const segments = [];\n\n  function buildFrost(cx, cy, angle, length, depth, timeOffset){\n    if (depth<=0 || length<2) return;\n    const x2 = cx + Math.cos(angle)*length;\n    const y2 = cy + Math.sin(angle)*length;\n    segments.push({x1:cx,y1:cy,x2:x2,y2:y2,depth:depth,start:timeOffset,dur:0.5+Math.random()*0.4});\n    const childCount = depth>3 ? 2 : 1;\n    for (let i=0;i<childCount;i++){\n      const a = angle + (Math.random()-0.5)*0.9 + (i-0.5)*0.6;\n      buildFrost(x2,y2,a,length*(0.6+Math.random()*0.15),depth-1,timeOffset+0.18+Math.random()*0.12);\n    }\n    if (Math.random()<0.35 && depth>2){\n      const a2 = angle + (Math.random()<0.5?1:-1)*(0.7+Math.random()*0.4);\n      buildFrost(x2,y2,a2,length*0.42,depth-2,timeOffset+0.25);\n    }\n  }\n\n  function seedEdge(axis, count){\n    for (let i=0;i<count;i++){\n      let x,y,angle;\n      const t = (i+0.5)/count;\n      if (axis==='top'){ x=t*cw; y=0; angle=Math.PI/2 + (Math.random()-0.5)*0.7; }\n      else if (axis==='bottom'){ x=t*cw; y=ch; angle=-Math.PI/2 + (Math.random()-0.5)*0.7; }\n      else if (axis==='left'){ x=0; y=t*ch; angle=0 + (Math.random()-0.5)*0.7; }\n      else { x=cw; y=t*ch; angle=Math.PI + (Math.random()-0.5)*0.7; }\n      const len = minDim*(0.10+Math.random()*0.05);\n      buildFrost(x,y,angle,len,4,Math.random()*0.6);\n    }\n  }\n\n  seedEdge('top',5);\n  seedEdge('bottom',5);\n  seedEdge('left',3);\n  seedEdge('right',3);\n\n  const dust = [];\n  const dustCount = 70;\n  for (let i=0;i<dustCount;i++){\n    dust.push({\n      x: Math.random()*cw,\n      y: Math.random()*ch,\n      r: 0.6+Math.random()*1.6,\n      sx: (Math.random()-0.5)*0.08,\n      sy: 0.04+Math.random()*0.08,\n      ph: Math.random()*Math.PI*2,\n      sp: 0.5+Math.random()*0.8\n    });\n  }\n\n  const col2 = (PALETTE && PALETTE[1]) ? PALETTE[1] : '#eafbff';\n  const col3 = (PALETTE && PALETTE[2]) ? PALETTE[2] : '#9fe8d8';\n\n  function hexToRgba(hex, a){\n    const v = hex.replace('#','');\n    const r = parseInt(v.substring(0,2),16);\n    const g = parseInt(v.substring(2,4),16);\n    const b = parseInt(v.substring(4,6),16);\n    return 'rgba('+r+','+g+','+b+','+a+')';\n  }\n\n  let startTime = null;\n\n  function frame(ts){\n    if (!startTime) startTime = ts;\n    const t = (ts-startTime)/1000;\n\n    ctx.clearRect(0,0,cw,ch);\n\n    const glowR = minDim*0.55;\n    const corners = [[0,0],[cw,0],[0,ch],[cw,ch]];\n    for (let k=0;k<corners.length;k++){\n      const cx=corners[k][0], cy=corners[k][1];\n      const g = ctx.createRadialGradient(cx,cy,0,cx,cy,glowR);\n      g.addColorStop(0, hexToRgba(col3,0.09));\n      g.addColorStop(1, hexToRgba(col3,0));\n      ctx.fillStyle = g;\n      ctx.fillRect(0,0,cw,ch);\n    }\n\n    for (let s=0;s<segments.length;s++){\n      const seg = segments[s];\n      const prog = Math.min(1, Math.max(0,(t - seg.start*2.2)/(seg.dur*2.2)));\n      if (prog<=0) continue;\n      const ex = seg.x1 + (seg.x2-seg.x1)*prog;\n      const ey = seg.y1 + (seg.y2-seg.y1)*prog;\n      const alpha = 0.16 + 0.46*(1 - seg.depth/5);\n      const shimmer = 0.85+0.15*Math.sin(t*0.6+seg.depth*1.3);\n      ctx.strokeStyle = hexToRgba(col2, alpha*shimmer);\n      ctx.lineWidth = Math.max(0.4, seg.depth*0.4);\n      ctx.beginPath();\n      ctx.moveTo(seg.x1,seg.y1);\n      ctx.lineTo(ex,ey);\n      ctx.stroke();\n      if (prog>=1 && seg.depth<=2){\n        const sparkle = 0.4+0.6*Math.max(0,Math.sin(t*1.4+seg.start*7));\n        ctx.beginPath();\n        ctx.fillStyle = hexToRgba(col3, sparkle*0.8);\n        ctx.shadowBlur = 6;\n        ctx.shadowColor = hexToRgba(col3,0.6);\n        ctx.arc(ex,ey, 1.4, 0, Math.PI*2);\n        ctx.fill();\n        ctx.shadowBlur = 0;\n      }\n    }\n\n    for (let i=0;i<dust.length;i++){\n      const p = dust[i];\n      p.x += p.sx;\n      p.y += p.sy;\n      if (p.y> ch+5) { p.y=-5; p.x=Math.random()*cw; }\n      if (p.x<-5) p.x=cw+5;\n      if (p.x>cw+5) p.x=-5;\n      const tw = 0.4+0.6*Math.abs(Math.sin(t*p.sp+p.ph));\n      ctx.beginPath();\n      ctx.fillStyle = hexToRgba(col2, 0.32*tw);\n      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);\n      ctx.fill();\n    }\n\n    requestAnimationFrame(frame);\n  }\n\n  requestAnimationFrame(frame);\n})();",
+  "date": "2026-12-04",
+  "audio": "audio/2026-12-04-d4244b2979c9.mp3"
 }
