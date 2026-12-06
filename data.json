@@ -1,28 +1,28 @@
 {
-  "rhyme": "синичкулечка",
-  "mood": "тепло-неунывающее",
-  "concept": "Силуэт синички очерчен одной золотой линией, медленно проступающей сквозь морозные ветви на стекле, а её грудка светится тёплым пятном наперекор колючей метели за окном.",
+  "rhyme": "снегулечка",
+  "mood": "морозно-загадочное",
+  "concept": "Силуэт Снегурочки в развевающемся ледяном плаще соткан из тончайших муаровых линий метели в верхней и нижней трети листа, а между снежными вихрями остаётся спокойная прозрачная проталина лунного света",
   "palette": [
-    "#ffb347",
-    "#16223a",
-    "#dff3ff"
+    "#162447",
+    "#eef2f7",
+    "#c98bb5"
   ],
   "style": "frost",
   "art": "lattice",
-  "font": "philosopher",
-  "anim": "scale",
+  "font": "unbounded",
+  "anim": "fade",
   "verse": [
-    "Пускай за холодным стеклом непогода злится,",
-    "Но Юлечка-синичкулечка теплом озаряет лица."
+    "Кружит метель, бела её дорожка,",
+    "А Юлечка-снегурочка глядит в моё окошко."
   ],
   "verse_tts": [
-    "Пускай за холодным стеклом непогода злится,",
-    "Но +Юлечка, синичк+улечка теплом озаряет лица."
+    "Кружит метель, бела её дорожка,",
+    "А +Юлечка-снегурочка глядит в моё окошко."
   ],
   "image": "",
   "video": "",
-  "svg": "<svg viewBox=\"0 0 1000 1000\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"breastGlow\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffb347\" stop-opacity=\"0.95\"/><stop offset=\"60%\" stop-color=\"#ffb347\" stop-opacity=\"0.5\"/><stop offset=\"100%\" stop-color=\"#ffb347\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"nightWash\" cx=\"80%\" cy=\"15%\" r=\"90%\"><stop offset=\"0%\" stop-color=\"#16223a\" stop-opacity=\"0.4\"/><stop offset=\"60%\" stop-color=\"#16223a\" stop-opacity=\"0.15\"/><stop offset=\"100%\" stop-color=\"#16223a\" stop-opacity=\"0\"/></radialGradient><filter id=\"glow\" x=\"-60%\" y=\"-60%\" width=\"220%\" height=\"220%\"><feGaussianBlur stdDeviation=\"14\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><filter id=\"softglow\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"20\"/></filter><g id=\"flake\"><line x1=\"0\" y1=\"-18\" x2=\"0\" y2=\"18\" stroke=\"#dff3ff\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"-15\" y1=\"-9\" x2=\"15\" y2=\"9\" stroke=\"#dff3ff\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"-15\" y1=\"9\" x2=\"15\" y2=\"-9\" stroke=\"#dff3ff\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></defs><ellipse cx=\"800\" cy=\"150\" rx=\"650\" ry=\"650\" fill=\"url(#nightWash)\"/><g fill=\"none\" stroke=\"#dff3ff\" stroke-width=\"2\" opacity=\"0.5\" stroke-linecap=\"round\"><path d=\"M970,30 C930,70 905,110 885,150 C865,130 845,120 820,115 M905,110 C880,115 860,130 845,150 M885,150 C870,170 860,195 855,220\" stroke-dasharray=\"420\" stroke-dashoffset=\"420\"><animate attributeName=\"stroke-dashoffset\" values=\"420;0;420\" dur=\"16s\" repeatCount=\"indefinite\"/></path><path d=\"M930,20 C905,55 890,95 880,135 C860,125 840,125 822,135 M890,95 C870,100 855,112 845,130\" stroke-dasharray=\"320\" stroke-dashoffset=\"320\"><animate attributeName=\"stroke-dashoffset\" values=\"320;0;320\" dur=\"14s\" begin=\"2s\" repeatCount=\"indefinite\"/></path><path d=\"M995,90 C955,115 925,145 905,185 C885,175 865,178 848,190\" stroke-dasharray=\"260\" stroke-dashoffset=\"260\"><animate attributeName=\"stroke-dashoffset\" values=\"260;0;260\" dur=\"12s\" begin=\"1s\" repeatCount=\"indefinite\"/></path></g><g fill=\"none\" stroke=\"#dff3ff\" stroke-width=\"1.6\" opacity=\"0.35\" stroke-linecap=\"round\"><path d=\"M940,960 C910,930 895,900 885,865 M895,900 C878,905 862,900 848,890\" stroke-dasharray=\"220\" stroke-dashoffset=\"220\"><animate attributeName=\"stroke-dashoffset\" values=\"220;0;220\" dur=\"15s\" begin=\"3s\" repeatCount=\"indefinite\"/></path></g><ellipse cx=\"300\" cy=\"740\" rx=\"95\" ry=\"115\" fill=\"url(#breastGlow)\" filter=\"url(#softglow)\"><animate attributeName=\"opacity\" values=\"0.55;1;0.55\" dur=\"5s\" repeatCount=\"indefinite\"/></ellipse><path d=\"M250,870 C170,870 110,810 110,730 C110,650 160,590 230,570 C240,520 280,490 330,500 C380,480 430,510 440,560 C490,570 520,620 500,670 C530,700 530,750 490,780 C500,820 470,860 420,860 C410,890 370,910 330,890 C300,910 260,900 250,870 Z\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"2800\" stroke-dashoffset=\"2800\" filter=\"url(#glow)\" opacity=\"0.95\"><animate attributeName=\"stroke-dashoffset\" values=\"2800;0;0;2800\" keyTimes=\"0;0.5;0.85;1\" dur=\"26s\" repeatCount=\"indefinite\"/></path><path d=\"M500,670 C550,680 580,660 602,628\" fill=\"none\" stroke=\"#ffb347\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.85\"/><path d=\"M210,655 C255,695 320,705 375,672\" fill=\"none\" stroke=\"#16223a\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M428,558 L462,543 L440,580 Z\" fill=\"#16223a\" opacity=\"0.85\"/><circle cx=\"408\" cy=\"538\" r=\"7\" fill=\"#16223a\"/><circle cx=\"410\" cy=\"536\" r=\"2\" fill=\"#dff3ff\"/><g transform=\"translate(90,130)\"><g><animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0\" to=\"360\" dur=\"60s\" repeatCount=\"indefinite\"/><use href=\"#flake\" transform=\"scale(0.8)\" opacity=\"0.5\"/></g></g><g transform=\"translate(940,760)\"><g><animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0\" to=\"-360\" dur=\"50s\" repeatCount=\"indefinite\"/><use href=\"#flake\" transform=\"scale(0.6)\" opacity=\"0.4\"/></g></g><g transform=\"translate(80,900)\"><g><animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0\" to=\"360\" dur=\"70s\" repeatCount=\"indefinite\"/><use href=\"#flake\" transform=\"scale(0.7)\" opacity=\"0.45\"/></g></g><g transform=\"translate(150,480)\"><use href=\"#flake\" transform=\"scale(0.5)\" opacity=\"0.35\"><animate attributeName=\"opacity\" values=\"0.2;0.5;0.2\" dur=\"6s\" repeatCount=\"indefinite\"/></use></g><g transform=\"translate(860,470)\"><use href=\"#flake\" transform=\"scale(0.55)\" opacity=\"0.4\"><animate attributeName=\"opacity\" values=\"0.2;0.5;0.2\" dur=\"7s\" begin=\"1.5s\" repeatCount=\"indefinite\"/></use></g></svg>",
-  "scene": "",
-  "date": "2026-12-05",
-  "audio": "audio/2026-12-05-eff3698ec6e3.mp3"
+  "svg": "",
+  "scene": "(function(){\n  const particles = [];\n  const N = 140;\n  for(let i=0;i<N;i++){\n    particles.push({\n      x: Math.random()*W(),\n      y: Math.random()*H(),\n      r: Math.random()*2+0.5,\n      speedY: Math.random()*0.4+0.15,\n      speedX: Math.random()*0.3-0.15,\n      drift: Math.random()*Math.PI*2,\n      driftSpeed: Math.random()*0.02+0.005,\n      alpha: Math.random()*0.5+0.3\n    });\n  }\n  const glows = [];\n  const G = 18;\n  for(let i=0;i<G;i++){\n    const top = Math.random()<0.5;\n    glows.push({\n      x: Math.random()*W(),\n      y: top ? Math.random()*H()*0.22 : H()*0.78+Math.random()*H()*0.22,\n      r: Math.random()*3+2,\n      phase: Math.random()*Math.PI*2,\n      speed: Math.random()*0.01+0.004\n    });\n  }\n  let t=0;\n  function frame(){\n    t+=1;\n    const w=W(), h=H();\n    ctx.clearRect(0,0,w,h);\n\n    ctx.save();\n    ctx.globalAlpha=0.12;\n    ctx.strokeStyle=PALETTE[1];\n    for(let i=0;i<5;i++){\n      const yOff = (t*0.15+i*40)%(h*0.3);\n      ctx.beginPath();\n      for(let x=0;x<=w;x+=20){\n        const y = yOff + Math.sin(x*0.02+i+t*0.01)*8;\n        if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);\n      }\n      ctx.stroke();\n      ctx.beginPath();\n      for(let x=0;x<=w;x+=20){\n        const y = h - yOff + Math.sin(x*0.02+i+t*0.01)*8;\n        if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);\n      }\n      ctx.stroke();\n    }\n    ctx.restore();\n\n    const centerTop = h*0.38, centerBottom = h*0.62;\n    particles.forEach(p=>{\n      p.drift += p.driftSpeed;\n      p.y += p.speedY;\n      p.x += p.speedX + Math.sin(p.drift)*0.3;\n      if(p.y>h+5){ p.y=-5; p.x=Math.random()*w; }\n      if(p.x>w+5) p.x=-5;\n      if(p.x<-5) p.x=w+5;\n\n      let alpha = p.alpha;\n      if(p.y>centerTop && p.y<centerBottom){\n        alpha *= 0.15;\n      }\n      ctx.beginPath();\n      ctx.fillStyle = PALETTE[1];\n      ctx.globalAlpha = alpha;\n      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);\n      ctx.fill();\n    });\n    ctx.globalAlpha=1;\n\n    glows.forEach(g=>{\n      g.phase += g.speed;\n      const a = 0.4+0.3*Math.sin(g.phase);\n      ctx.save();\n      ctx.globalAlpha = a;\n      ctx.shadowBlur = 12;\n      ctx.shadowColor = PALETTE[2];\n      ctx.fillStyle = PALETTE[2];\n      ctx.beginPath();\n      ctx.arc(g.x,g.y,g.r,0,Math.PI*2);\n      ctx.fill();\n      ctx.restore();\n    });\n\n    requestAnimationFrame(frame);\n  }\n  frame();\n})();",
+  "date": "2026-12-06",
+  "audio": "audio/2026-12-06-78f413ef7486.mp3"
 }
