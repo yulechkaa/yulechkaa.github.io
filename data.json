@@ -1,28 +1,28 @@
 {
-  "rhyme": "вафлюлечка",
-  "mood": "смешливо-искристое",
-  "concept": "Золотистая вафельная решётка проступает гравированным ар-деко узором в верхней и нижней трети листа, а между её тёплыми ромбами кружится игрушечная улочка из бумажных снежинок, закручиваясь в мягкую в",
+  "rhyme": "варежкулечка",
+  "mood": "пушисто-уютное",
+  "concept": "Клубок тёплой пряжи в углу листа медленно разматывается нитью, вывязывающей по краям ромбовидный узор варежки, а невесомые шерстяные пушинки плывут вверх, оставляя середину листа тихой тёплой ладонью ",
   "palette": [
-    "#f4a940",
-    "#2b2440",
-    "#fff6e0"
+    "#6b2d3c",
+    "#f3e3c3",
+    "#2b3a55"
   ],
-  "style": "mesh",
+  "style": "bloom",
   "art": "lattice",
-  "font": "pacifico",
-  "anim": "glow",
+  "font": "caveat",
+  "anim": "cascade",
   "verse": [
-    "Смеётся сладко Юлечка-вафлюлечка,",
-    "И кружится снежинок крохотная улочка."
+    "Гладит руки мои Юлечка-варежкулечка,",
+    "Словно нежным теплом дышит пушистая улочка."
   ],
   "verse_tts": [
-    "Смеётся сладко +Юлечка, вафл+юлечка,",
-    "И кружится снежинок крохотная улочка."
+    "Гладит руки мои +Юлечка, варежк+улечка,",
+    "Словно нежным теплом дышит пушистая улочка."
   ],
-  "image": "art/2026-12-11.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-12-11",
-  "audio": "audio/2026-12-11-c600713d65d8.mp3"
+  "scene": "const rgbA = hexToRgb(PALETTE[0]);\nconst rgbB = hexToRgb(PALETTE[1]);\nconst rgbC = hexToRgb(PALETTE[2]);\n\nfunction hexToRgb(hex){\n  hex = hex.replace('#','');\n  const num = parseInt(hex,16);\n  return [ (num>>16)&255, (num>>8)&255, num&255 ];\n}\n\nfunction rgba(rgb, a){ return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`; }\n\nconst stitches = [];\n(function buildStitches(){\n  const cols = 14, rows = 14;\n  for(let i=0;i<cols;i++){\n    for(let j=0;j<rows;j++){\n      const fx = i/(cols-1);\n      const fy = j/(rows-1);\n      stitches.push({fx,fy, phase: Math.random()*Math.PI*2, speed: 0.5+Math.random()*0.5});\n    }\n  }\n})();\n\nfunction isCenterExcluded(x,y,w,h){\n  const cx=w/2, cy=h/2;\n  const dx=(x-cx)/(w*0.5), dy=(y-cy)/(h*0.42);\n  return (dx*dx+dy*dy) < 0.42;\n}\n\nconst particles = [];\nconst PCOUNT = 70;\nfor(let i=0;i<PCOUNT;i++){\n  particles.push({\n    x: Math.random(), y: Math.random(),\n    r: 2+Math.random()*4,\n    vy: 0.05+Math.random()*0.08,\n    sway: Math.random()*Math.PI*2,\n    swaySpeed: 0.3+Math.random()*0.4,\n    alpha: 0.2+Math.random()*0.4\n  });\n}\n\nconst yarnPoints = [\n  {x:0.06,y:0.92},{x:0.18,y:0.78},{x:0.1,y:0.6},{x:0.22,y:0.46},\n  {x:0.12,y:0.3},{x:0.26,y:0.16},{x:0.42,y:0.08},{x:0.6,y:0.14},\n  {x:0.78,y:0.08},{x:0.9,y:0.18},{x:0.84,y:0.32},{x:0.94,y:0.46},\n  {x:0.86,y:0.6},{x:0.94,y:0.78},{x:0.82,y:0.9}\n];\n\nfunction drawYarn(ctx, w, h, progress, color){\n  ctx.save();\n  ctx.lineWidth = 3.5;\n  ctx.strokeStyle = color;\n  ctx.lineCap = 'round';\n  ctx.lineJoin='round';\n  ctx.shadowBlur = 8;\n  ctx.shadowColor = color;\n  ctx.beginPath();\n  const n = yarnPoints.length;\n  const totalSegments = n-1;\n  const segProgress = progress*totalSegments;\n  const segIndex = Math.floor(segProgress);\n  ctx.moveTo(yarnPoints[0].x*w, yarnPoints[0].y*h);\n  for(let i=1;i<=segIndex && i<n;i++){\n    ctx.lineTo(yarnPoints[i].x*w, yarnPoints[i].y*h);\n  }\n  if(segIndex < totalSegments){\n    const p0 = yarnPoints[segIndex];\n    const p1 = yarnPoints[segIndex+1];\n    const localT = segProgress - segIndex;\n    const mx = p0.x + (p1.x-p0.x)*localT;\n    const my = p0.y + (p1.y-p0.y)*localT;\n    ctx.lineTo(mx*w, my*h);\n  }\n  ctx.stroke();\n  ctx.restore();\n}\n\nfunction drawStitch(ctx, x, y, size, rot, color){\n  ctx.save();\n  ctx.translate(x,y);\n  ctx.rotate(rot);\n  ctx.strokeStyle = color;\n  ctx.lineWidth = Math.max(1, size*0.18);\n  ctx.lineCap='round';\n  ctx.beginPath();\n  ctx.moveTo(-size*0.5, size*0.5);\n  ctx.lineTo(0, -size*0.5);\n  ctx.lineTo(size*0.5, size*0.5);\n  ctx.stroke();\n  ctx.restore();\n}\n\nfunction animate(now){\n  const w = W(), h = H();\n  ctx.clearRect(0,0,w,h);\n  const t = now*0.001;\n\n  const ballX = w*0.07, ballY = h*0.93;\n  const ballR = Math.min(w,h)*0.055;\n  const grad = ctx.createRadialGradient(ballX,ballY,1,ballX,ballY,ballR*1.6);\n  grad.addColorStop(0, rgba(rgbC,0.9));\n  grad.addColorStop(0.6, rgba(rgbA,0.5));\n  grad.addColorStop(1, rgba(rgbA,0));\n  ctx.fillStyle = grad;\n  ctx.beginPath();\n  ctx.arc(ballX,ballY,ballR*1.6,0,Math.PI*2);\n  ctx.fill();\n\n  ctx.save();\n  ctx.globalAlpha=0.5;\n  ctx.strokeStyle = rgba(rgbB, 0.5);\n  ctx.lineWidth=1.2;\n  for(let k=0;k<5;k++){\n    ctx.beginPath();\n    const rot = t*0.15 + k*1.3;\n    for(let a=0;a<Math.PI*2.2;a+=0.2){\n      const r = ballR*0.15 + a*ballR*0.09;\n      const xx = ballX + Math.cos(a+rot)*r;\n      const yy = ballY + Math.sin(a+rot)*r*0.9;\n      if(a===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);\n    }\n    ctx.stroke();\n  }\n  ctx.restore();\n\n  const cycle = 24;\n  const progress = (t % cycle) / cycle;\n  drawYarn(ctx, w, h, progress, rgba(rgbC,0.75));\n\n  const marginX = w*0.03, marginY = h*0.03;\n  for(let s=0;s<stitches.length;s++){\n    const st = stitches[s];\n    const x = marginX + st.fx*(w-2*marginX);\n    const y = marginY + st.fy*(h-2*marginY);\n    if(isCenterExcluded(x,y,w,h)) continue;\n    const size = 16 + 6*Math.sin(t*st.speed + st.phase);\n    const alpha = 0.18 + 0.12*Math.sin(t*st.speed*0.7+st.phase*1.3);\n    const colorPick = (s%3===0)? rgbA : (s%3===1? rgbB: rgbC);\n    ctx.globalAlpha = Math.max(0.05,alpha);\n    drawStitch(ctx, x, y, size, 0, rgba(colorPick,1));\n    ctx.globalAlpha = 1;\n  }\n\n  for(let i=0;i<particles.length;i++){\n    const p = particles[i];\n    p.y -= p.vy*0.01;\n    if(p.y < -0.05) p.y = 1.05;\n    const sway = Math.sin(t*p.swaySpeed + p.sway)*0.02;\n    const px = (p.x + sway) * w;\n    const py = p.y * h;\n    if(isCenterExcluded(px,py,w,h)) continue;\n    const r = p.r + Math.sin(t*1.5+i)*0.6;\n    const pg = ctx.createRadialGradient(px,py,0,px,py,r*2.2);\n    const col = (i%2===0)? rgbC : rgbB;\n    pg.addColorStop(0, rgba(col, p.alpha));\n    pg.addColorStop(1, rgba(col,0));\n    ctx.fillStyle = pg;\n    ctx.beginPath();\n    ctx.arc(px,py,r*2.2,0,Math.PI*2);\n    ctx.fill();\n  }\n\n  requestAnimationFrame(animate);\n}\nrequestAnimationFrame(animate);",
+  "date": "2026-12-12",
+  "audio": "audio/2026-12-12-e850cd9cfc01.mp3"
 }
