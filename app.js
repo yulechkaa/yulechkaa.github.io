@@ -119,7 +119,8 @@
             r.setProperty("--line", line);
             r.setProperty("--mesh", mesh);
             rhymeBaseAccent = accent;
-            nameBaseColor = inkSoft;
+            nameBaseColor = ink;
+            document.querySelector('meta[name="theme-color"]').content = canvas;
             applyRhymeContrast(palette.map(c => mix(canvas, c, alpha)));
         }
 
@@ -384,7 +385,7 @@
             }
 
             if ((imagePath || videoPath) && imageLayer && imageEl) {
-                const wash = toRgb(dark ? mix(palette[0], "#ffffff", 0.68) : mix(palette[0], "#ffffff", 0.84));
+                const wash = toRgb(getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim());
                 imageLayer.style.setProperty("--wash-rgb", wash.join(","));
                 imageLayer.style.setProperty("--glow-a", rgba(palette[0], 0.42));
                 imageLayer.style.setProperty("--glow-b", rgba(palette[palette.length - 1], 0.36));
@@ -529,7 +530,9 @@
                 }
                 return chosen;
             };
-            const best = pickReadableTone(rhymeBaseAccent, 0.38);
+            const paper = getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim();
+            const candidate = pickReadableTone(rhymeBaseAccent, 0.38);
+            const best = contrast(candidate, paper) >= 4.5 ? candidate : nameBaseColor;
             const nameColor = pickReadableTone(nameBaseColor, 0.12);
             const lightText = lum(best) > 0.46;
             const lightName = lum(nameColor) > 0.46;
@@ -602,7 +605,264 @@
             if (video && video.style.opacity !== "0" && video.readyState >= 2) sampleBackdropForRhyme(video);
             else if (image && image.complete && image.naturalWidth) sampleBackdropForRhyme(image);
         }
-        document.getElementById("poem").addEventListener("toggle", refreshRhymeContrast);
+        const byId = id => document.getElementById(id);
+        const album = byId("album");
+        const favorites = new Set();
+        try {
+            const saved = JSON.parse(localStorage.getItem("favoriteDays"));
+            if (Array.isArray(saved)) saved.forEach(day => favorites.add(day));
+        } catch { /* private browsing */ }
+
+        function updateHeart() {
+            const saved = favorites.has(currentCard.date);
+            byId("save").hidden = !currentCard.date;
+            byId("save").setAttribute("aria-pressed", String(saved));
+            byId("save").setAttribute("aria-label", saved ? "Убрать из избранного" : "В избранное");
+        }
+
+        byId("save").onclick = () => toggleFavorite(currentCard.date, byId("save"));
+        function toggleFavorite(day, origin) {
+            if (favorites.has(day)) favorites.delete(day);
+            else { favorites.add(day); sparkle(origin); }
+            updateHeart();
+            try {
+                localStorage.setItem("favoriteDays", JSON.stringify([...favorites]));
+            } catch { byId("notice").textContent = "Избранное доступно только до закрытия страницы"; }
+        };
+
+        function albumView(id) {
+            for (const button of document.querySelectorAll(".filters button")) {
+                button.setAttribute("aria-pressed", String(button.id === id));
+            }
+            byId("month").hidden = id !== "calendar";
+            byId("days").hidden = id === "calendar";
+            byId("find-days").hidden = id === "calendar";
+        }
+
+        let monthKey, selectedDay;
+        const pocket = matchMedia("(max-width:959px)");
+        const heroImage = card => /^art\/\d{4}-\d{2}-\d{2}\.webp$/.test(card?.image) ? 'url("' + card.image + '")' : "none";
+        const keep = byId("keep");
+        const listen = byId("listen");
+        keep.append(byId("save").querySelector("svg").cloneNode(true));
+
+        function syncListen() {
+            const active = selectedDay === idx;
+            const playing = active && byId("play").classList.contains("playing");
+            listen.querySelector("path").setAttribute("d", playing ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5v14l11-7z");
+            listen.querySelector("span").textContent = active ? byId("play-label").textContent : "Послушать";
+        }
+        function previewDay(i, reveal = false) {
+            selectedDay = i;
+            const card = cards[i];
+            const panel = byId("excerpt");
+            panel.hidden = !card;
+            byId("words-title").hidden = !card;
+            if (!card) return;
+            for (const el of byId("month").querySelectorAll("[data-day]")) {
+                if (el.dataset.day === card.date) el.setAttribute("aria-current","date");
+                else el.removeAttribute("aria-current");
+            }
+            const tint = card.palette.map(normHex).find(Boolean) || "#eee";
+            panel.style.setProperty("--tint", tint);
+            panel.style.setProperty("--picture", heroImage(card));
+            byId("pet-name").textContent = card.rhyme;
+            byId("lines").textContent = (card.verse || []).join("\n");
+            keep.setAttribute("aria-pressed", String(favorites.has(card.date)));
+            listen.hidden = !card.audio;
+            syncListen();
+            if (reveal) {
+                const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (!reduced) panel.animate([{opacity:.5, transform:"translateY(6px)"},{opacity:1, transform:"none"}], {duration:280});
+                panel.scrollIntoView({block:"nearest",behavior:reduced ? "instant" : "smooth"});
+            }
+        }
+        keep.onclick = () => {
+            const day = cards[selectedDay].date;
+            toggleFavorite(day, keep);
+            const saved = favorites.has(day);
+            keep.setAttribute("aria-pressed", String(saved));
+            for (const el of byId("month").querySelectorAll("[aria-current]")) {
+                el.querySelector("svg")?.remove();
+                if (saved) el.append(keep.querySelector("svg").cloneNode(true));
+                el.title = formatDate(day) + " · " + cards[selectedDay].rhyme + (saved ? " · В избранном" : "");
+                el.setAttribute("aria-label",el.title);
+            }
+        };
+        let lastTap = 0;
+        byId("pet-name").onclick = () => {
+            const now = Date.now();
+            if (now - lastTap < 350) keep.click();
+            lastTap = now;
+        };
+        listen.onclick = () => {
+            show(selectedDay);
+            byId("latest").hidden = idx === cards.length - 1;
+            byId("play").click();
+        };
+        byId("open-day").onclick = () => { album.close(); show(selectedDay); };
+        let startPoint;
+        byId("month").addEventListener("touchstart", e => {
+            startPoint = e.touches.length === 1 ? e.touches[0] : null;
+        }, {passive:true});
+        byId("month").addEventListener("touchend", e => {
+            if (!startPoint) return;
+            const dx = e.changedTouches[0].clientX - startPoint.clientX;
+            const dy = e.changedTouches[0].clientY - startPoint.clientY;
+            startPoint = null;
+            if (Math.abs(dx) > Math.max(60, Math.abs(dy)*1.6)) byId(dx > 0 ? "earlier" : "later").click();
+        }, {passive:true});
+        function displayMonth(key) {
+            monthKey = key;
+            const [year, month] = key.split("-").map(Number);
+            const first = new Date(year, month - 1, 1);
+            const length = new Date(year, month, 0).getDate();
+            const title = first.toLocaleString("ru", {month:"long"});
+            byId("month-title").textContent = title[0].toUpperCase() + title.slice(1) + " " + year;
+            byId("earlier").disabled = key <= cards[0].date.slice(0,7);
+            byId("later").disabled = key >= cards.at(-1).date.slice(0,7);
+            byId("latest").hidden = idx === cards.length - 1 && byId("later").disabled;
+            const grid = byId("dates");
+            const words = byId("month-words");
+            words.replaceChildren();
+            grid.replaceChildren();
+            byId("month").scrollTop = 0;
+            const indexes = new Map(cards.map((card, i) => [card.date, i]));
+            for (let day = 1; day <= length; day++) {
+                const iso = key + "-" + String(day).padStart(2, "0");
+                const i = indexes.get(iso);
+                const cell = document.createElement(i === undefined ? "span" : "button");
+                if (day === 1) cell.style.gridColumnStart = 1 + (first.getDay()+6)%7;
+                cell.textContent = day;
+                if (i !== undefined) {
+                    const card = cards[i];
+                    const label = document.createElement("span");
+                    label.className = "day-word";
+                    label.textContent = card.rhyme;
+                    cell.append(label);
+                    const colors = card.palette.map(normHex).filter(Boolean);
+                    cell.style.backgroundColor = colors[0] || "#544454";
+                    if (colors.length > 1) cell.style.backgroundImage = "linear-gradient(145deg," + colors.join(",") + ")";
+                    if (/^art\/\d{4}-\d{2}-\d{2}\.webp$/.test(card.image)) {
+                        cell.style.backgroundImage = "url(" + card.image + ")";
+                    }
+                    cell.dataset.day = iso;
+                    cell.style.setProperty("--dot",colors[1] || colors[0] || "#986782");
+                    cell.title = formatDate(iso) + " · " + card.rhyme;
+                    if (favorites.has(iso)) {
+                        cell.title += " · В избранном";
+                        cell.append(byId("save").querySelector("svg").cloneNode(true));
+                    }
+                    cell.setAttribute("aria-label", cell.title);
+                    const entry = cell.cloneNode(true);
+                    cell.onclick = () => {
+                        if (pocket.matches) previewDay(i, true);
+                        else { album.close(); show(i); }
+                    };
+                    entry.onclick = () => { album.close(); show(i); };
+                    const number = document.createElement("b");
+                    number.textContent = day;
+                    entry.removeAttribute("style");
+                    entry.firstChild.replaceWith(number);
+                    words.prepend(entry);
+                    for (const [source, partner] of [[cell,entry],[entry,cell]]) {
+                        source.onmouseenter = source.onfocus = () => partner.classList.add("linked");
+                        source.onmouseleave = source.onblur = () => partner.classList.remove("linked");
+                    }
+                }
+                grid.append(cell);
+            }
+            const matching = cards.filter(card => card.date.startsWith(key));
+            byId("month-title").parentElement.style.setProperty("--scene", heroImage(matching.find(card => heroImage(card) !== "none")));
+            previewDay(currentCard.date.startsWith(key) ? idx : indexes.get(matching.at(-1)?.date));
+        }
+        function turnMonth(step) {
+            const date = new Date(monthKey + "-01T00:00:00Z");
+            date.setUTCMonth(date.getUTCMonth() + step);
+            displayMonth(date.toISOString().slice(0,7));
+        }
+        byId("earlier").onclick = () => turnMonth(-1);
+        byId("later").onclick = () => turnMonth(1);
+        byId("latest").onclick = () => { album.close(); show(cards.length - 1); };
+        byId("calendar").onclick = () => {
+            albumView("calendar");
+            displayMonth(currentCard.date.slice(0,7));
+        };
+        byId("date").onclick = () => {
+            albumView("calendar");
+            displayMonth(currentCard.date.slice(0,7));
+            album.showModal();
+        };
+
+        const searchDays = byId("search-days");
+        const normalizeSearch = text => String(text).toLowerCase().replace(/ё/g,"е")
+            .replace(/[^а-яa-z0-9]+/g," ").trim();
+        let matches = [];
+        function listDays(onlySaved) {
+            const days = byId("days");
+            days.replaceChildren();
+            const query = normalizeSearch(searchDays.value);
+            matches = [];
+            albumView(onlySaved ? "loved" : "all");
+            for (let i = cards.length - 1; i >= 0; i--) {
+                const card = cards[i];
+                if (onlySaved && !favorites.has(card.date)) continue;
+                const lines = card.verse || [];
+                const searchable = [card.rhyme, formatDate(card.date), card.date,
+                    card.date.split("-").reverse().join("."), ...lines].join(" ");
+                if (query && !normalizeSearch(searchable).includes(query)) continue;
+                matches.push(i);
+                const item = document.createElement("button");
+                if (i === idx) item.setAttribute("aria-current", "date");
+                const picture = document.createElement("span");
+                const colors = card.palette.map(normHex).filter(Boolean);
+                picture.style.background = colors.length > 1 ? "linear-gradient(145deg," + colors.join(",") + ")" : colors[0] || "#eee";
+                picture.textContent = "Ю";
+                if (/^art\/\d{4}-\d{2}-\d{2}\.webp$/.test(card.image)) {
+                    const img = new Image();
+                    img.loading = "lazy";
+                    img.alt = "";
+                    img.onerror = () => { picture.textContent = "Ю"; };
+                    img.src = card.image;
+                    picture.replaceChildren(img);
+                }
+                const title = document.createElement("strong");
+                title.textContent = card.rhyme;
+                const date = document.createElement("time");
+                date.textContent = formatDate(card.date);
+                item.append(picture, title, date);
+                const line = query && lines.find(value => normalizeSearch(value).includes(query));
+                if (line) {
+                    const excerpt = document.createElement("small");
+                    excerpt.textContent = line;
+                    item.append(excerpt);
+                }
+                item.onclick = () => { album.close(); show(i); };
+                days.append(item);
+            }
+            byId("found").textContent = "Открыток " + matches.length;
+            byId("surprise").disabled = !matches.some(i => i !== idx);
+            if (!matches.length) days.textContent = query
+                ? "Ничего не нашлось. Попробуй часть слова или другую дату."
+                : "Нажми на сердечко под стихом, чтобы сохранить открытку на этом устройстве.";
+            days.scrollTop = 0;
+        }
+        searchDays.oninput = () => listDays(byId("loved").getAttribute("aria-pressed") === "true");
+        byId("surprise").onclick = () => {
+            const choices = matches.filter(i => i !== idx);
+            if (!choices.length) return;
+            album.close();
+            show(choices[Math.floor(Math.random() * choices.length)]);
+        };
+        byId("back-latest").onclick = () => show(cards.length - 1);
+        byId("library").onclick = () => {
+            searchDays.value = "";
+            listDays(false);
+            album.showModal();
+        };
+        byId("all").onclick = () => listDays(false);
+        byId("loved").onclick = () => listDays(true);
+        byId("close").onclick = () => album.close();
 
         function setRhyme(word) {
             rhymeEl.style.fontSize = "";
@@ -658,13 +918,9 @@
         /* ---------- Дата ---------- */
         const MONTHS = ["января","февраля","марта","апреля","мая","июня",
                         "июля","августа","сентября","октября","ноября","декабря"];
-        function setDate(iso) {
-            if (!iso) return;
+        function formatDate(iso) {
             const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-            if (!m) return;
-            const el = document.getElementById("date");
-            el.textContent = `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}`;
-            el.hidden = false;
+            return m ? `${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}` : "";
         }
 
         function render(data) {
@@ -674,12 +930,22 @@
             applyAnim(data.anim);
             setRhyme(data.rhyme || FALLBACK.rhyme);
             renderBackdrop(data);
-            setDate(data.date);
-            document.getElementById("poem-text").textContent = (data.verse || []).join("\n");
-            document.getElementById("poem").open = false;
-            document.getElementById("poem").hidden = !data.verse?.length;
+            byId("date").textContent = formatDate(data.date);
+            byId("date").disabled = !data.date;
+            byId("date").setAttribute("aria-label", formatDate(data.date) + ". Открыть календарь");
+            byId("notice").textContent = "";
+            byId("poem").replaceChildren(...(data.verse || []).map(line => {
+                const p = document.createElement("p");
+                p.textContent = line;
+                return p;
+            }));
+            updateHeart();
             document.title = `Юлечка — ${data.rhyme || ""}`.trim();
-            // аудио озвучено только для сегодняшней (последней) открытки
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                document.querySelector(".flourish path").animate(
+                    [{strokeDashoffset: 1}, {strokeDashoffset: 0}],
+                    {duration: 1200, easing: "ease-out"});
+            }
             if (audioCtl) audioCtl.setCard(data);
         }
 
@@ -702,10 +968,10 @@
             if (!prev || !next) return;
             const many = cards.length > 1;
             prev.hidden = next.hidden = !many;
-            if (!many) return;
-            requestAnimationFrame(() => { prev.classList.add("show"); next.classList.add("show"); });
-            prev.style.visibility = idx === 0 ? "hidden" : "";
-            next.style.visibility = idx === cards.length - 1 ? "hidden" : "";
+            byId("library").hidden = !many;
+            byId("back-latest").hidden = idx === cards.length - 1;
+            prev.disabled = idx === 0;
+            next.disabled = idx === cards.length - 1;
         }
 
         async function loadArchive(today) {
@@ -717,7 +983,8 @@
                 // последняя открытка каждого прошлого дня (сегодняшняя берётся из data.json)
                 const byDate = new Map();
                 arch.forEach(c => { if (c && c.date && Array.isArray(c.palette)) byDate.set(c.date, c); });
-                if (today.date) byDate.delete(today.date);
+                if (!today.date) return;
+                byDate.delete(today.date);
                 const past = [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
                 if (!past.length) return;
                 cards = [...past, today];
@@ -729,6 +996,7 @@
         document.getElementById("nav-prev").addEventListener("click", () => show(idx - 1));
         document.getElementById("nav-next").addEventListener("click", () => show(idx + 1));
         window.addEventListener("keydown", (e) => {
+            if (album.open) return;
             if (e.key === "ArrowLeft") show(idx - 1);
             else if (e.key === "ArrowRight") show(idx + 1);
         });
@@ -739,7 +1007,7 @@
             swX = e.touches[0].clientX; swY = e.touches[0].clientY;
         }, { passive: true });
         window.addEventListener("touchend", (e) => {
-            if (swX === null) return;
+            if (swX === null || album.open) return;
             const dx = e.changedTouches[0].clientX - swX;
             const dy = e.changedTouches[0].clientY - swY;
             swX = swY = null;
@@ -747,7 +1015,29 @@
         }, { passive: true });
 
         // Тап по слову дня — буквы переигрывают анимацию появления
-        rhymeEl.addEventListener("click", () => setRhyme(currentCard.rhyme || FALLBACK.rhyme));
+        function sparkle(origin) {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const rect = origin.getBoundingClientRect();
+            for (let i = 0; i < 14; i++) {
+                const star = document.createElement("i");
+                star.className = "spark";
+                const angle = i * Math.PI / 7;
+                const distance = 32 + Math.random() * 62;
+                star.style.left = rect.left + rect.width * (.25 + Math.random() * .5) + "px";
+                star.style.top = rect.top + rect.height / 2 + "px";
+                document.body.append(star);
+                const flight = star.animate([
+                    {transform: "scale(0)", opacity: 0},
+                    {opacity: 1, offset: .22},
+                    {transform: `translate(${distance * Math.cos(angle)}px,${distance * Math.sin(angle)}px) rotate(110deg) scale(1.25)`, opacity: 0}
+                ], {duration: 850 + Math.random() * 500, easing: "ease-out"});
+                flight.onfinish = () => star.remove();
+            }
+        }
+        rhymeEl.onclick = () => {
+            setRhyme(currentCard.rhyme || FALLBACK.rhyme);
+            sparkle(rhymeEl);
+        };
 
         let resizeTimer;
         window.addEventListener("resize", () => {
@@ -762,82 +1052,55 @@
             document.fonts.addEventListener("loadingdone", () => fitRhyme());
         }
 
-        // Плеер: круглая кнопка появляется, только если audio.mp3 реально загрузился,
-        // и только на сегодняшней открытке (для прошлых дней озвучки нет)
         function setupAudio() {
-            const btn = document.getElementById("play");
-            const icon = document.getElementById("play-icon");
-            const ring = document.getElementById("play-ring");
-            if (!btn || !icon) return;
-            const PLAY = "M8 5v14l11-7z";
-            const PAUSE = "M7 5h3v14H7zM14 5h3v14h-3z";
+            const btn = byId("play");
             const audio = new Audio();
             audio.preload = "metadata";
-
-            let ready = false;      // файл реально есть
-            let onToday = true;     // смотрим сегодняшнюю открытку
-            const applyVis = () => {
-                if (ready && onToday) {
-                    btn.hidden = false;
-                    requestAnimationFrame(() => btn.classList.add("show"));
-                } else {
-                    btn.classList.remove("show");
-                    btn.hidden = true;
-                }
-            };
-            const reveal = () => { if (!ready) { ready = true; applyVis(); } };
+            const wave = btn.querySelector(".wave");
+            for (const h of [5,12,18,9,15,24,13,7,18,12,6]) {
+                const bar = document.createElement("i");
+                bar.style.height = h + "px";
+                wave.append(bar);
+            }
+            function state(playing, label) {
+                btn.classList.toggle("playing", playing);
+                byId("play-icon").setAttribute("d", playing ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5v14l11-7z");
+                byId("play-label").textContent = label;
+                btn.setAttribute("aria-label", label);
+                syncListen();
+            }
+            function progress() {
+                const fraction = audio.duration ? audio.currentTime / audio.duration : 0;
+                document.querySelector(".flourish .progress").style.strokeDashoffset = 1 - fraction;
+            }
+            function failed() {
+                state(false, "Повторить");
+                byId("notice").textContent = "Не удалось загрузить озвучку";
+            }
             audioCtl = {
                 setCard(card) {
                     audio.pause();
-                    ready = false;
-                    const src = /^audio\/\d{4}-\d{2}-\d{2}-[a-z0-9]+\.mp3$/.test(card.audio || "") ? card.audio : "";
-                    onToday = !!src;
-                    if (src) audio.src = src;
+                    btn.hidden = !/^audio\/\d{4}-\d{2}-\d{2}-[a-z0-9]+\.mp3$/.test(card.audio || "");
+                    if (!btn.hidden) audio.src = card.audio;
                     else audio.removeAttribute("src");
                     audio.load();
-                    // The manifest only references successfully published audio.
-                    ready = !!src;
-                    applyVis();
+                    state(false, "Послушать");
+                    progress();
                 }
             };
-
-            // iOS Safari не шлёт canplay/loadeddata без жеста — показываем по факту наличия файла
-            audio.addEventListener("error", () => { ready = false; applyVis(); });
-            audio.addEventListener("loadeddata", reveal);
-            audio.addEventListener("canplay", reveal);
-            btn.addEventListener("click", () => {
-                if (audio.paused) audio.play().catch(() => {});
-                else audio.pause();
-            });
-
-            // Кольцо прогресса вокруг кнопки
-            const C = 2 * Math.PI * 26.5;
-            let raf = 0;
-            if (ring) {
-                ring.style.strokeDasharray = C.toFixed(1);
-                ring.style.strokeDashoffset = C.toFixed(1);
-            }
-            const tick = () => {
-                if (ring && audio.duration) {
-                    ring.style.strokeDashoffset = (C * (1 - audio.currentTime / audio.duration)).toFixed(1);
-                }
-                raf = requestAnimationFrame(tick);
+            btn.onclick = () => {
+                byId("notice").textContent = "";
+                if (!audio.paused) return audio.pause();
+                if (audio.error) audio.load();
+                audio.play().catch(error => { if (error.name !== "AbortError") failed(); });
             };
-
-            audio.addEventListener("play", () => {
-                icon.setAttribute("d", PAUSE); btn.setAttribute("aria-label", "Пауза");
-                if (ring) ring.style.opacity = 0.9;
-                cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
-            });
-            audio.addEventListener("pause", () => {
-                icon.setAttribute("d", PLAY); btn.setAttribute("aria-label", "Послушать");
-                cancelAnimationFrame(raf);
-            });
-            audio.addEventListener("ended", () => {
-                icon.setAttribute("d", PLAY);
-                cancelAnimationFrame(raf);
-                if (ring) { ring.style.opacity = 0; ring.style.strokeDashoffset = C.toFixed(1); }
-            });
+            audio.ontimeupdate = progress;
+            audio.onplay = () => state(true, "Пауза");
+            audio.onplaying = () => sparkle(document.querySelector(".flourish"));
+            audio.onpause = () => {
+                if (!audio.ended && !audio.error) state(false, audio.currentTime ? "Продолжить" : "Послушать");
+            };
+            audio.onended = () => state(false, "Ещё раз");
             audioCtl.setCard(currentCard);
         }
 

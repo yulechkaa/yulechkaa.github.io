@@ -31,28 +31,80 @@
     </div>
     <div id="art" aria-hidden="true"></div>
     <iframe id="scene" aria-hidden="true" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
+    <header>
+        <button id="library" aria-label="Все открытки" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>
+        </button>
+        <nav aria-label="По дням">
+            <button id="nav-prev" aria-label="Прошлый день" hidden><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button id="date" aria-live="polite" aria-haspopup="dialog" title="Открыть календарь" disabled></button>
+            <button id="nav-next" aria-label="Следующий день" hidden><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </nav>
+        <button id="bell" type="button" aria-label="Включить уведомления" hidden>
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        </button>
+    </header>
     <main class="card">
-        <h1 class="name">Юлечка —</h1>
-        <div class="rule"></div>
-        <p class="rhyme" id="rhyme">…</p>
-        <details class="poem" id="poem"><summary>Прочитать стих</summary><p id="poem-text"></p></details>
-    </main>
-    <div class="date" id="date" hidden></div>
-    <button id="play" class="play" type="button" aria-label="Послушать" hidden>
-        <svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle id="play-ring" cx="28" cy="28" r="26.5"/></svg>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="play-icon" d="M8 5v14l11-7z"/></svg>
-    </button>
-    <button id="bell" class="bell" type="button" aria-label="Включить уведомления" hidden>
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        <h1 class="name">Юлечка</h1>
+        <button class="rhyme" id="rhyme" title="Повторить анимацию">…</button>
+        <svg class="flourish" viewBox="0 0 220 42" aria-hidden="true">
+            <path id="thread" pathLength="1" d="M1 24C72 24 89 35 117 16C133 3 111 -2 110 14C109 -1 88 4 101 17C128 40 147 24 219 24"/>
+            <use href="#thread" class="progress"/>
         </svg>
-    </button>
-    <button id="nav-prev" class="nav nav-prev" type="button" aria-label="Прошлый день" hidden>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <button id="nav-next" class="nav nav-next" type="button" aria-label="Следующий день" hidden>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
+        <div id="poem"></div>
+        <div class="actions">
+            <button id="play" type="button" aria-label="Послушать" hidden>
+                <svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5v14l11-7z"/></svg>
+                <span id="play-label">Послушать</span>
+                <span class="wave" aria-hidden="true"></span>
+            </button>
+            <button id="save" aria-label="В избранное" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24"><path d="M12 21S2 14.6 2 8.6C2 3 9 1.5 12 6c3-4.5 10-3 10 2.6C22 14.6 12 21 12 21Z"/></svg>
+            </button>
+        </div>
+        <span id="notice" role="status"></span>
+        <button id="back-latest" hidden>К последней открытке</button>
+    </main>
+    <dialog id="album" aria-labelledby="album-title">
+        <div class="album-head">
+            <h2 id="album-title">Для Юлечки</h2>
+            <button id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="filters">
+            <button id="calendar" aria-pressed="false">Календарь</button>
+            <button id="all" aria-pressed="true">Список</button>
+            <button id="loved" aria-pressed="false">Избранное</button>
+        </div>
+        <section id="month" aria-labelledby="month-title" hidden>
+            <div class="month-nav">
+                <button id="earlier" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+                <h3 id="month-title" aria-live="polite"></h3>
+                <button id="later" aria-label="Следующий месяц"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div id="dates"></div>
+            <article id="excerpt" hidden>
+                <h4 id="pet-name" aria-live="polite"></h4>
+                <p id="lines"></p>
+                <div>
+                    <button id="listen"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Послушать</span></button>
+                    <button id="open-day">Открыть <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+                    <button id="keep" aria-label="В избранное"></button>
+                </div>
+            </article>
+            <h4 id="words-title">Слова месяца</h4>
+            <div id="month-words" aria-label="Слова месяца"></div>
+            <button id="latest">К последней открытке</button>
+        </section>
+        <div id="find-days" hidden>
+            <input id="search-days" type="search" placeholder="Слово, строка или дата" aria-label="Поиск по открыткам" autocomplete="off">
+            <div>
+                <span id="found" role="status"></span>
+                <button id="surprise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1Q19 5 23 5Q19 5 19 9Q19 5 15 5Q19 5 19 1Z"/></svg>Удиви меня</button>
+            </div>
+        </div>
+        <div id="days"></div>
+    </dialog>
     <div id="install" class="install" role="button" tabindex="0" hidden>
         <span id="install-text">Добавить на экран телефона</span>
         <button id="install-close" class="install-x" type="button" aria-label="Скрыть">×</button>
