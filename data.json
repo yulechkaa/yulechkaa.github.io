@@ -1,28 +1,28 @@
 {
-  "rhyme": "смешинкулечка",
-  "mood": "искристо-игривое",
-  "concept": "Пуантилизм в движении: тысячи крошечных белых точек-снежинок закручиваются по диагональным орбитам в верхней и нижней трети листа, образуя силуэт кружащейся тучки — и вдруг среди холодного вихря вспых",
+  "rhyme": "чаюлечка",
+  "mood": "парно-золотистое",
+  "concept": "Тонкая фарфоровая чашка в нижней трети листа выдыхает плавную спираль горячего пара, которая в верхней трети распускается мягкими солнечными лучами сквозь морозную дымку, а между ними остаётся светлое",
   "palette": [
-    "#e8f4fd",
-    "#3a7bd5",
-    "#f9c74f"
+    "#c97b3d",
+    "#fff4e0",
+    "#4a2f23"
   ],
-  "style": "frost",
-  "art": "orbits",
-  "font": "comfortaa",
-  "anim": "scale",
+  "style": "dawn",
+  "art": "rays",
+  "font": "unbounded",
+  "anim": "fade",
   "verse": [
-    "В танце зимнем летит белоснежная тучка,",
-    "Ты сияешь, как Юлечка-смешинкулечка."
+    "Моя любимая Юлечка-чаюлечка,",
+    "Ты как солнышко, что греет душу мне."
   ],
   "verse_tts": [
-    "В танце зимнем летит белоснежная тучка,",
-    "Ты сияешь, как +Юлечка, смешинк+улечка."
+    "Моя любимая +Юлечка, ча+юлечка,",
+    "Ты как солнышко, что греет душу мне."
   ],
-  "image": "art/2026-12-14.webp",
+  "image": "art/2026-12-15.webp",
   "video": "",
   "svg": "",
-  "scene": "const particles = [];\nconst sparks = [];\nconst TWO_PI = Math.PI * 2;\n\nfunction hexToRgb(hex) {\n  const r = parseInt(hex.slice(1,3),16);\n  const g = parseInt(hex.slice(3,5),16);\n  const b = parseInt(hex.slice(5,7),16);\n  return {r,g,b};\n}\n\nconst col0 = hexToRgb(PALETTE[0]);\nconst col1 = hexToRgb(PALETTE[1]);\nconst col2 = hexToRgb(PALETTE[2]);\n\nconst SNOW_COUNT = 320;\nconst SPARK_COUNT = 80;\n\nfor (let i = 0; i < SNOW_COUNT; i++) {\n  const zone = Math.random() < 0.5 ? 'top' : 'bottom';\n  const angle = Math.random() * TWO_PI;\n  const radius = 80 + Math.random() * 320;\n  const cx = zone === 'top' ? W() * 0.5 + (Math.random()-0.5)*W()*0.6 : W() * 0.5 + (Math.random()-0.5)*W()*0.6;\n  const cy = zone === 'top' ? H() * 0.18 + Math.random() * H() * 0.18 : H() * 0.68 + Math.random() * H() * 0.18;\n  particles.push({\n    cx, cy,\n    angle,\n    radius: 30 + Math.random() * 180,\n    speed: (Math.random() > 0.5 ? 1 : -1) * (0.003 + Math.random() * 0.007),\n    size: 1 + Math.random() * 2.5,\n    opacity: 0.3 + Math.random() * 0.55,\n    twinklePhase: Math.random() * TWO_PI,\n    twinkleSpeed: 0.02 + Math.random() * 0.04\n  });\n}\n\nfor (let i = 0; i < SPARK_COUNT; i++) {\n  const angle = Math.random() * TWO_PI;\n  const dist = 20 + Math.random() * Math.min(W(), H()) * 0.22;\n  sparks.push({\n    angle,\n    dist,\n    speed: (Math.random() > 0.5 ? 1 : -1) * (0.004 + Math.random() * 0.009),\n    size: 1.5 + Math.random() * 3,\n    opacity: 0.5 + Math.random() * 0.5,\n    twinklePhase: Math.random() * TWO_PI,\n    twinkleSpeed: 0.03 + Math.random() * 0.05,\n    life: Math.random()\n  });\n}\n\nlet frame = 0;\n\nfunction draw() {\n  requestAnimationFrame(draw);\n  ctx.clearRect(0, 0, W(), H());\n  frame++;\n\n  // Snow orbit particles — top and bottom zones\n  for (let i = 0; i < particles.length; i++) {\n    const p = particles[i];\n    p.angle += p.speed;\n    p.twinklePhase += p.twinkleSpeed;\n    const x = p.cx + Math.cos(p.angle) * p.radius;\n    const y = p.cy + Math.sin(p.angle) * p.radius * 0.38;\n    // Keep them out of center band\n    const centerY = H() * 0.5;\n    const distFromCenter = Math.abs(y - centerY);\n    if (distFromCenter < H() * 0.18) continue;\n    const twinkle = 0.6 + 0.4 * Math.sin(p.twinklePhase);\n    const alpha = p.opacity * twinkle;\n    ctx.beginPath();\n    ctx.arc(x, y, p.size * twinkle, 0, TWO_PI);\n    ctx.fillStyle = `rgba(${col0.r},${col0.g},${col0.b},${alpha})`;\n    ctx.fill();\n    // Small cross sparkle on larger dots\n    if (p.size > 2.2) {\n      ctx.strokeStyle = `rgba(${col0.r},${col0.g},${col0.b},${alpha * 0.5})`;\n      ctx.lineWidth = 0.5;\n      ctx.beginPath();\n      ctx.moveTo(x - p.size * 2, y);\n      ctx.lineTo(x + p.size * 2, y);\n      ctx.moveTo(x, y - p.size * 2);\n      ctx.lineTo(x, y + p.size * 2);\n      ctx.stroke();\n    }\n  }\n\n  // Golden spark bursts from center\n  const cx = W() * 0.5;\n  const cy = H() * 0.5;\n  for (let i = 0; i < sparks.length; i++) {\n    const s = sparks[i];\n    s.angle += s.speed;\n    s.twinklePhase += s.twinkleSpeed;\n    s.life += 0.002;\n    if (s.life > 1) s.life = 0;\n    // Pulsing radius\n    const pulseDist = s.dist * (0.7 + 0.3 * Math.sin(frame * 0.012 + i));\n    const x = cx + Math.cos(s.angle) * pulseDist;\n    const y = cy + Math.sin(s.angle) * pulseDist * 0.55;\n    const twinkle = 0.5 + 0.5 * Math.sin(s.twinklePhase);\n    // Edge-fade: fade if too close to absolute center\n    const r = Math.sqrt((x-cx)*(x-cx)+(y-cy)*(y-cy));\n    const minR = Math.min(W(),H()) * 0.06;\n    const edgeFade = Math.min(1, (r - minR) / (minR * 1.5));\n    if (edgeFade <= 0) continue;\n    const alpha = s.opacity * twinkle * edgeFade * 0.7;\n    // Golden glow\n    const grad = ctx.createRadialGradient(x, y, 0, x, y, s.size * 3.5);\n    grad.addColorStop(0, `rgba(${col2.r},${col2.g},${col2.b},${alpha})`);\n    grad.addColorStop(1, `rgba(${col2.r},${col2.g},${col2.b},0)`);\n    ctx.beginPath();\n    ctx.arc(x, y, s.size * 3.5, 0, TWO_PI);\n    ctx.fillStyle = grad;\n    ctx.fill();\n    // Core dot\n    ctx.beginPath();\n    ctx.arc(x, y, s.size * 0.8, 0, TWO_PI);\n    ctx.fillStyle = `rgba(255,245,200,${alpha})`;\n    ctx.fill();\n  }\n\n  // Soft blue orbital arcs suggestion — very faint\n  for (let arc = 0; arc < 3; arc++) {\n    const arcRadius = (120 + arc * 90) * (W() / 400);\n    const arcAlpha = 0.04 + arc * 0.02;\n    const tilt = (arc % 2 === 0 ? 1 : -1) * (0.3 + arc * 0.15);\n    ctx.save();\n    ctx.translate(cx, cy);\n    ctx.scale(1, 0.38 + arc * 0.08);\n    ctx.beginPath();\n    ctx.arc(0, 0, arcRadius, 0, TWO_PI);\n    ctx.strokeStyle = `rgba(${col1.r},${col1.g},${col1.b},${arcAlpha})`;\n    ctx.lineWidth = 1;\n    ctx.stroke();\n    ctx.restore();\n  }\n}\n\ndraw();",
-  "date": "2026-12-14",
-  "audio": "audio/2026-12-14-bea10fabc926.mp3"
+  "scene": "",
+  "date": "2026-12-15",
+  "audio": "audio/2026-12-15-c72f4ee23f2e.mp3"
 }
