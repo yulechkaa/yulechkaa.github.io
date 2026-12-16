@@ -1,28 +1,28 @@
 {
-  "rhyme": "чаюлечка",
-  "mood": "парно-золотистое",
-  "concept": "Тонкая фарфоровая чашка в нижней трети листа выдыхает плавную спираль горячего пара, которая в верхней трети распускается мягкими солнечными лучами сквозь морозную дымку, а между ними остаётся светлое",
+  "rhyme": "облачкулечка",
+  "mood": "невесомо-мечтательное",
+  "concept": "Облако сложено из десятков полупрозрачных купольных мазков и медленно плывёт слоями параллакса в верхней и нижней третях листа, а между ними невесомо парят, мерцая, крошечные искры рассветного света.",
   "palette": [
-    "#c97b3d",
-    "#fff4e0",
-    "#4a2f23"
+    "#a9c9ea",
+    "#fdf6ec",
+    "#e8a9c4"
   ],
   "style": "dawn",
   "art": "rays",
-  "font": "unbounded",
-  "anim": "fade",
+  "font": "yeseva",
+  "anim": "scale",
   "verse": [
-    "Моя любимая Юлечка-чаюлечка,",
-    "Ты как солнышко, что греет душу мне."
+    "В небе плывёт белоснежная тучка,",
+    "Счастье моё — Юлечка-облачкулечка."
   ],
   "verse_tts": [
-    "Моя любимая +Юлечка, ча+юлечка,",
-    "Ты как солнышко, что греет душу мне."
+    "В небе плывёт белоснежная тучка,",
+    "Счастье моё — +Юлечка, облачк+улечка."
   ],
-  "image": "art/2026-12-15.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-12-15",
-  "audio": "audio/2026-12-15-c72f4ee23f2e.mp3"
+  "scene": "let t = 0;\nconst clouds = [];\nconst numClouds = 7;\nfor(let i=0;i<numClouds;i++){\n  const layer = i%3;\n  clouds.push({\n    x: Math.random()*W(),\n    y: (layer===0? 0.14 : layer===1? 0.8 : 0.9) * H() + (Math.random()-0.5)*40,\n    scale: 0.45 + layer*0.32 + Math.random()*0.22,\n    speed: 0.14 + layer*0.1,\n    phase: Math.random()*Math.PI*2,\n    alpha: layer===0? 0.45 : layer===1? 0.65 : 0.85,\n    layer\n  });\n}\n\nconst mist = [];\nconst numMist = 80;\nfor(let i=0;i<numMist;i++){\n  mist.push({\n    x: Math.random()*W(),\n    y: Math.random()*H(),\n    r: 0.6+Math.random()*1.6,\n    speed: 0.08+Math.random()*0.22,\n    drift: (Math.random()-0.5)*0.3,\n    alpha: 0.12+Math.random()*0.3,\n    phase: Math.random()*Math.PI*2\n  });\n}\n\nfunction hexToRgba(hex, a){\n  const h = hex.replace('#','');\n  const r = parseInt(h.substring(0,2),16);\n  const g = parseInt(h.substring(2,4),16);\n  const b = parseInt(h.substring(4,6),16);\n  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';\n}\n\nfunction drawCloudShape(cx, cy, scale, color, alpha){\n  ctx.save();\n  ctx.globalAlpha = alpha;\n  const puffs = [\n    {dx:-60,dy:10,r:38},\n    {dx:-30,dy:-18,r:46},\n    {dx:10,dy:-26,r:52},\n    {dx:52,dy:-14,r:44},\n    {dx:85,dy:8,r:34},\n    {dx:30,dy:18,r:40},\n    {dx:-20,dy:20,r:36},\n    {dx:60,dy:20,r:30}\n  ];\n  ctx.fillStyle = color;\n  puffs.forEach(p=>{\n    ctx.beginPath();\n    ctx.ellipse(cx+p.dx*scale, cy+p.dy*scale, p.r*scale, p.r*scale*0.78, 0, 0, Math.PI*2);\n    ctx.fill();\n  });\n  ctx.restore();\n}\n\nfunction draw(){\n  const w = W(), h = H();\n  ctx.clearRect(0,0,w,h);\n  t += 0.0045;\n\n  const glow = ctx.createRadialGradient(w*0.78, h*0.2, 10, w*0.78, h*0.2, w*0.55);\n  glow.addColorStop(0, hexToRgba(PALETTE[2], DARK?0.22:0.3));\n  glow.addColorStop(1, hexToRgba(PALETTE[2], 0));\n  ctx.fillStyle = glow;\n  ctx.fillRect(0,0,w,h);\n\n  ctx.save();\n  ctx.globalAlpha = 0.07;\n  ctx.strokeStyle = PALETTE[1];\n  ctx.lineWidth = 2;\n  const rayCenterX = w*0.82, rayCenterY = h*0.16;\n  for(let i=0;i<9;i++){\n    const ang = (i/9)*Math.PI*2 + t*0.04;\n    const len = w*0.6;\n    ctx.beginPath();\n    ctx.moveTo(rayCenterX, rayCenterY);\n    ctx.lineTo(rayCenterX + Math.cos(ang)*len, rayCenterY + Math.sin(ang)*len);\n    ctx.stroke();\n  }\n  ctx.restore();\n\n  clouds.forEach(c=>{\n    c.x += c.speed * (c.layer===0?0.35:c.layer===1?0.55:0.8);\n    if(c.x - 140*c.scale > w) c.x = -140*c.scale;\n    const bob = Math.sin(t*0.6 + c.phase) * 6 * (c.layer+1);\n    const color = c.layer===0 ? hexToRgba(PALETTE[1],1) : c.layer===1 ? hexToRgba(PALETTE[1],1) : hexToRgba(PALETTE[0],1);\n    drawCloudShape(c.x, c.y + bob, c.scale, color, c.alpha);\n  });\n\n  mist.forEach(m=>{\n    m.y -= m.speed;\n    m.x += Math.sin(t*2+m.phase)*m.drift;\n    if(m.y < -10){ m.y = h+10; m.x = Math.random()*w; }\n    const flick = 0.6 + 0.4*Math.sin(t*3+m.phase);\n    ctx.save();\n    ctx.globalAlpha = m.alpha * flick;\n    ctx.fillStyle = PALETTE[1];\n    ctx.shadowColor = PALETTE[2];\n    ctx.shadowBlur = 4;\n    ctx.beginPath();\n    ctx.arc(m.x, m.y, m.r, 0, Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n  });\n\n  requestAnimationFrame(draw);\n}\ndraw();",
+  "date": "2026-12-16",
+  "audio": "audio/2026-12-16-165ecbea87e9.mp3"
 }
