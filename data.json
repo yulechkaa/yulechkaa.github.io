@@ -1,28 +1,28 @@
 {
-  "rhyme": "музулечка",
-  "mood": "морозно-певучее",
-  "concept": "Гравюра-офорт зимнего леса: тончайшие травлёные линии инея расходятся от силуэта маленькой птицы, замершей на заснеженной ветке в верхнем углу, а из её раскрытого клюва вниз плывут золотисто-розовые н",
+  "rhyme": "морозулечка",
+  "mood": "ледово-пылкое",
+  "concept": "Макроскопический кристалл-иголочка льда парит по диагонали листа из верхнего угла в нижний, а на его тающем кончике рождается тёплая янтарная капля света, медленно срывающаяся вниз и оставляющая за со",
   "palette": [
-    "#16213e",
-    "#a9c9d9",
-    "#f0a7b0"
+    "#0b1d3a",
+    "#cfe8f0",
+    "#ff6f5e"
   ],
-  "style": "frost",
-  "art": "constellation",
-  "font": "prata",
-  "anim": "cascade",
+  "style": "dusk",
+  "art": "lattice",
+  "font": "unbounded",
+  "anim": "drop",
   "verse": [
-    "Словно в зимнем лесу запоздалая птица-музулечка,",
-    "Сердце радует мне моя милая Юлечка-музулечка."
+    "В твоих объятьях тает зимы ледяная иголочка,",
+    "Моя согревающая счастьем Юлечка-морозулечка."
   ],
   "verse_tts": [
-    "Словно в зимнем лесу запоздалая птица-муз+улечка,",
-    "Сердце радует мне моя милая +Юлечка, муз+улечка."
+    "В твоих объятьях тает зимы ледяная иголочка,",
+    "Моя согревающая счастьем +Юлечка, мороз+улечка."
   ],
-  "image": "art/2026-12-26.webp",
+  "image": "art/2026-12-27.webp",
   "video": "",
   "svg": "",
-  "scene": "(function(){\n  function rand(a,b){return a+Math.random()*(b-a);}\n  let particles=[];\n  const COUNT=64;\n  function spawn(){\n    const w=W(), h=H();\n    return {\n      x: rand(0,w),\n      y: rand(0,h),\n      amp: rand(8,36),\n      speed: rand(0.12,0.36),\n      phase: rand(0,Math.PI*2),\n      r: rand(1,2.6),\n      alpha: rand(0.25,0.85),\n      color: PALETTE[Math.floor(Math.random()*PALETTE.length)],\n      life: rand(0,1000)\n    };\n  }\n  for(let i=0;i<COUNT;i++) particles.push(spawn());\n  function centerFade(x,y,w,h){\n    const cx=w/2, cy=h/2;\n    const dx=(x-cx)/(w*0.46);\n    const dy=(y-cy)/(h*0.28);\n    const d=Math.sqrt(dx*dx+dy*dy);\n    if(d<1) return d*d;\n    return 1;\n  }\n  function tick(){\n    const w=W(), h=H();\n    ctx.clearRect(0,0,w,h);\n    particles.forEach(p=>{\n      p.life+=p.speed;\n      p.y-=p.speed*0.55;\n      if(p.y<-12){ p.y=h+12; p.x=rand(0,w); }\n      const sway=Math.sin(p.life*0.02+p.phase)*p.amp*0.02;\n      const dx=p.x+sway;\n      const fade=centerFade(dx,p.y,w,h);\n      const twinkle=0.5+0.5*Math.sin(p.life*0.05+p.phase);\n      const a=p.alpha*fade*twinkle;\n      if(a>0.015){\n        ctx.save();\n        ctx.globalAlpha=a;\n        ctx.fillStyle=p.color;\n        ctx.shadowBlur=9;\n        ctx.shadowColor=p.color;\n        ctx.beginPath();\n        ctx.arc(dx,p.y,p.r,0,Math.PI*2);\n        ctx.fill();\n        ctx.restore();\n      }\n    });\n    requestAnimationFrame(tick);\n  }\n  requestAnimationFrame(tick);\n})();",
-  "date": "2026-12-26",
-  "audio": "audio/2026-12-26-9f4144ba9903.mp3"
+  "scene": "",
+  "date": "2026-12-27",
+  "audio": "audio/2026-12-27-150819fdeed5.mp3"
 }
