@@ -1,28 +1,28 @@
 {
-  "rhyme": "морозулечка",
-  "mood": "ледово-пылкое",
-  "concept": "Макроскопический кристалл-иголочка льда парит по диагонали листа из верхнего угла в нижний, а на его тающем кончике рождается тёплая янтарная капля света, медленно срывающаяся вниз и оставляющая за со",
+  "rhyme": "льдинкулечка",
+  "mood": "хрустально-трепетное",
+  "concept": "Ледяная грань-кристалл парит в верхнем углу листа, медленно вращаясь и рассыпая по диагонали тонкие лучи преломлённого света, а невесомые ледяные крупинки дрейфуют через весь лист, оставляя мягкие таю",
   "palette": [
-    "#0b1d3a",
-    "#cfe8f0",
-    "#ff6f5e"
+    "#eaf7fb",
+    "#6fd8e0",
+    "#24425c"
   ],
-  "style": "dusk",
+  "style": "frost",
   "art": "lattice",
-  "font": "unbounded",
-  "anim": "drop",
+  "font": "philosopher",
+  "anim": "glow",
   "verse": [
-    "В твоих объятьях тает зимы ледяная иголочка,",
-    "Моя согревающая счастьем Юлечка-морозулечка."
+    "Застыл декабрь, прозрачен, как из чистого колечка,",
+    "Сияешь нежным светом ты, родная Юлечка-льдинкулечка."
   ],
   "verse_tts": [
-    "В твоих объятьях тает зимы ледяная иголочка,",
-    "Моя согревающая счастьем +Юлечка, мороз+улечка."
+    "Застыл декабрь, прозрачен, как из чистого колечка,",
+    "Сияешь нежным светом ты, родная +Юлечка, льдинк+улечка."
   ],
-  "image": "art/2026-12-27.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-12-27",
-  "audio": "audio/2026-12-27-150819fdeed5.mp3"
+  "scene": "(function(){\n  let t = 0;\n  const colors = PALETTE;\n  const cx = ()=> W()*0.78, cy = ()=> H()*0.24;\n  const crystalR = ()=> Math.min(W(),H())*0.16;\n\n  const N = 80;\n  const motes = [];\n  for(let i=0;i<N;i++){\n    motes.push({\n      x: Math.random()*W(),\n      y: Math.random()*H(),\n      r: 0.6+Math.random()*2.0,\n      vx: (Math.random()-0.5)*0.12,\n      vy: 0.05+Math.random()*0.14,\n      phase: Math.random()*Math.PI*2,\n      speed: 0.4+Math.random()*0.8,\n      trail: []\n    });\n  }\n\n  const facetAngles = [];\n  for(let i=0;i<6;i++) facetAngles.push(i*Math.PI/3);\n\n  function hexPoint(angle, r){\n    return [Math.cos(angle)*r, Math.sin(angle)*r];\n  }\n\n  function hexA(hex, a){\n    let h = hex.replace('#','');\n    if(h.length===3) h = h.split('').map(c=>c+c).join('');\n    const r = parseInt(h.substring(0,2),16);\n    const g = parseInt(h.substring(2,4),16);\n    const b = parseInt(h.substring(4,6),16);\n    return 'rgba('+r+','+g+','+b+','+a+')';\n  }\n\n  function draw(){\n    ctx.clearRect(0,0,W(),H());\n    t += 1;\n    const rot = t*0.0006;\n\n    const centerDir = Math.atan2(H()*0.5 - cy(), W()*0.5 - cx());\n    const awayDir = centerDir + Math.PI;\n\n    ctx.save();\n    ctx.translate(cx(), cy());\n    ctx.globalCompositeOperation = 'lighter';\n    const rayCount = 6;\n    for(let i=0;i<rayCount;i++){\n      const spread = (i - (rayCount-1)/2) * (Math.PI*0.85/(rayCount-1));\n      const a = awayDir + spread + rot*0.4;\n      const len = Math.max(W(),H())*0.85;\n      const grad = ctx.createLinearGradient(0,0, Math.cos(a)*len, Math.sin(a)*len);\n      const c1 = colors[i%colors.length];\n      grad.addColorStop(0, hexA(c1,0.3));\n      grad.addColorStop(1, hexA(c1,0));\n      ctx.strokeStyle = grad;\n      ctx.lineWidth = 1.0 + Math.sin(t*0.01+i)*0.5;\n      ctx.beginPath();\n      ctx.moveTo(0,0);\n      ctx.lineTo(Math.cos(a)*len, Math.sin(a)*len);\n      ctx.stroke();\n    }\n    ctx.restore();\n    ctx.globalCompositeOperation = 'source-over';\n\n    ctx.save();\n    ctx.translate(cx(), cy());\n    ctx.rotate(rot);\n    const r = crystalR();\n\n    const glow = ctx.createRadialGradient(0,0,r*0.1,0,0,r*1.7);\n    glow.addColorStop(0, hexA(colors[1],0.45));\n    glow.addColorStop(1, hexA(colors[1],0));\n    ctx.fillStyle = glow;\n    ctx.beginPath();\n    ctx.arc(0,0,r*1.7,0,Math.PI*2);\n    ctx.fill();\n\n    ctx.beginPath();\n    for(let i=0;i<6;i++){\n      const p = hexPoint(facetAngles[i], r);\n      if(i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);\n    }\n    ctx.closePath();\n    const body = ctx.createLinearGradient(-r,-r,r,r);\n    body.addColorStop(0, hexA(colors[0],0.85));\n    body.addColorStop(0.5, hexA(colors[1],0.55));\n    body.addColorStop(1, hexA(colors[2],0.75));\n    ctx.fillStyle = body;\n    ctx.fill();\n    ctx.strokeStyle = hexA('#ffffff',0.55);\n    ctx.lineWidth = 1.3;\n    ctx.stroke();\n\n    ctx.strokeStyle = hexA('#ffffff',0.3);\n    ctx.lineWidth = 1;\n    for(let i=0;i<6;i++){\n      const p = hexPoint(facetAngles[i], r);\n      ctx.beginPath();\n      ctx.moveTo(0,0);\n      ctx.lineTo(p[0],p[1]);\n      ctx.stroke();\n    }\n\n    ctx.save();\n    ctx.rotate(Math.PI/6);\n    ctx.beginPath();\n    for(let i=0;i<6;i++){\n      const p = hexPoint(facetAngles[i], r*0.55);\n      if(i===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);\n    }\n    ctx.closePath();\n    ctx.strokeStyle = hexA('#ffffff',0.4);\n    ctx.stroke();\n    ctx.restore();\n\n    ctx.restore();\n\n    for(const m of motes){\n      m.phase += 0.015*m.speed;\n      m.x += m.vx + Math.sin(m.phase)*0.08;\n      m.y += m.vy;\n      if(m.y > H()+10){ m.y = -10; m.x = Math.random()*W(); }\n      if(m.x < -10) m.x = W()+10;\n      if(m.x > W()+10) m.x = -10;\n\n      m.trail.push({x:m.x,y:m.y});\n      if(m.trail.length>7) m.trail.shift();\n\n      for(let i=0;i<m.trail.length;i++){\n        const p = m.trail[i];\n        const alpha = (i/m.trail.length)*0.35;\n        ctx.beginPath();\n        ctx.fillStyle = hexA(colors[1], alpha);\n        ctx.arc(p.x,p.y, m.r*(0.5+i/m.trail.length*0.5), 0, Math.PI*2);\n        ctx.fill();\n      }\n      const tw = 0.5+0.5*Math.sin(t*0.03+m.phase*3);\n      ctx.beginPath();\n      ctx.fillStyle = hexA('#ffffff', 0.45+0.45*tw);\n      ctx.arc(m.x, m.y, m.r, 0, Math.PI*2);\n      ctx.fill();\n    }\n\n    requestAnimationFrame(draw);\n  }\n\n  requestAnimationFrame(draw);\n})();",
+  "date": "2026-12-28",
+  "audio": "audio/2026-12-28-6b414ccc9a13.mp3"
 }
