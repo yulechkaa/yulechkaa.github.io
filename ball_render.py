@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from playwright.sync_api import sync_playwright
@@ -17,6 +18,8 @@ MAX = 2 * 1024 * 1024
 
 def launch(p):
     opts = {}
+    if shutil.which('google-chrome'):
+        opts = {'executable_path':shutil.which('google-chrome')}
     if os.name == 'nt':
         candidates=list((Path(os.environ['LOCALAPPDATA'])/'ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'))
         opts = {'executable_path':str(candidates[-1])} if candidates else {'channel':'msedge'}
