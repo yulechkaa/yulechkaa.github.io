@@ -6,6 +6,7 @@ import time
 import base64
 import io
 import requests
+import ball_plan
 from datetime import datetime
 
 # --- Настройки ---
@@ -899,8 +900,9 @@ def main():
 Поле "rhyme": {json.dumps(poem["rhyme"], ensure_ascii=False)}
 Поле "verse": {json.dumps(poem["verse"], ensure_ascii=False)}
 """
-    prompt += calendar_lock + poem_lock
-    claude_prompt += calendar_lock + poem_lock
+    direction = ball_plan.direction(recent)
+    prompt += calendar_lock + poem_lock + direction
+    claude_prompt += calendar_lock + poem_lock + direction
 
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -921,6 +923,7 @@ def main():
                     "anim":      {"type": "string", "enum": ALLOWED_ANIMS},
                     "verse":     {"type": "array", "items": {"type": "string"}},
                     "concept":   {"type": "string"},
+                    "ball_scene": ball_plan.SCHEMA,
                     "image_prompt": {"type": "string"},
                     "svg":       {"type": "string"},
                     "scene":     {"type": "string"},
@@ -928,7 +931,7 @@ def main():
                 "required": ["rhyme", "mood", "palette", "style", "art", "font", "anim", "verse", "concept", "image_prompt"],
                 # Порядок генерации важен: сначала стих, из него — концепция, из неё — арт
                 "propertyOrdering": ["rhyme", "mood", "palette", "style", "art", "font", "anim",
-                                     "verse", "concept", "image_prompt", "svg", "scene"],
+                                     "verse", "concept", "ball_scene", "image_prompt", "svg", "scene"],
             },
         },
     }
@@ -1031,6 +1034,7 @@ def main():
         "date": today_str,
     }
 
+    card["ball_scene"] = ball_plan.plan(card, result.get("ball_scene"))
     # 5. Пишем сегодняшнюю открытку
     log("Пишу data.json / history.json / archive.json…")
     with open("data.json", "w", encoding="utf-8") as f:
@@ -1042,7 +1046,7 @@ def main():
         json.dump(history, f, ensure_ascii=False, indent=2)
 
     # 7. Архив открыток (без тяжёлого svg/scene); пути к медиофонам сохраняем.
-    archive.append({k: card[k] for k in ("date", "rhyme", "mood", "concept", "palette", "style", "art", "font", "anim", "verse", "image", "video")})
+    archive.append({k: card[k] for k in ("date", "rhyme", "mood", "concept", "palette", "style", "art", "font", "anim", "verse", "image", "video", "ball_scene")})
     with open(ARCHIVE_FILE, "w", encoding="utf-8") as f:
         json.dump(archive, f, ensure_ascii=False, indent=2)
 

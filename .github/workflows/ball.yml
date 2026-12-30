@@ -1,0 +1,76 @@
+name: Yulechka ball
+on:
+  workflow_run:
+    workflows: ["Daily Yulechka Rhyme Generator"]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['ball/**', 'ball_render.py', 'ball_plan.py', '.github/workflows/ball.yml']
+  schedule:
+    - cron: '23 3,9,16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: ball-publication
+  cancel-in-progress: false
+
+jobs:
+  movie:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check existing clip
+        id: check
+        run: |
+          mkdir -p "$RUNNER_TEMP/feed"
+          if git ls-remote --exit-code --heads origin refs/heads/ball-feed; then
+            git fetch --depth=1 origin refs/heads/ball-feed
+            git rev-parse FETCH_HEAD > "$RUNNER_TEMP/base"
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/feed"
+          fi
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          d = Path(os.environ['RUNNER_TEMP'])/'feed'
+          card = json.loads(Path('data.json').read_bytes())
+          old = json.loads((d/'today.json').read_bytes()) if (d/'today.json').exists() else {}
+          current = old.get('source') == hashlib.sha256(json.dumps(card,sort_keys=True).encode()).hexdigest()
+          if current and (d/'today.mp4').exists() and hashlib.sha256((d/'today.mp4').read_bytes()).hexdigest() == old['sha']:
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('skip=yes',file=f)
+          PY
+      - name: Install renderer
+        if: steps.check.outputs.skip != 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-liberation
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Build and verify
+        if: steps.check.outputs.skip != 'yes'
+        run: python ball_render.py "$RUNNER_TEMP/feed"
+      - name: Publish one consistent revision
+        if: steps.check.outputs.skip != 'yes'
+        run: |
+          git config user.name YulechkaBot
+          git config user.email bot@github.com
+          export GIT_INDEX_FILE="$RUNNER_TEMP/feed-index"
+          git read-tree --empty
+          for f in today.json today.mp4 midnight.json midnight.mp4; do
+            if test -f "$RUNNER_TEMP/feed/$f"; then
+              git update-index --add --cacheinfo "100644,$(git hash-object -w "$RUNNER_TEMP/feed/$f"),$f"
+            fi
+          done
+          base=()
+          if test -s "$RUNNER_TEMP/base"; then base=(-p "$(cat "$RUNNER_TEMP/base")"); fi
+          commit=$(git commit-tree "$(git write-tree)" "${base[@]}" -m "Ball: verified daily clip")
+          git push origin "$commit:refs/heads/ball-feed"
