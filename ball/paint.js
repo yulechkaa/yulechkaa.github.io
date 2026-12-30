@@ -47,7 +47,7 @@ function landscape(a,ice){
    let x=rand()*s,y=rand()*92,v=.6+.37*sin(j+a*(j%3+1));
    alpha(g,v,()=>{box(x,y,1,1,'#f9f1cc');if(j%16===0&&v>.58)star(g,x+.5,y+.5,2,'#fff3cb')})
  }
- if(!ice){
+ if(!ice&&(config.focus!=='moon'||config.sprite.length)){
    glow(g,64,24,26,'#fba861',.36);disk(64,24,10,'#ffde9f');
    disk(68,21,10,'#2a1e44');
  }
