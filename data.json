@@ -1,28 +1,36 @@
 {
-  "rhyme": "каминулечка",
-  "mood": "жарко-умиротворённое",
-  "concept": "Тёплый очаг живого огня пляшет в нижней трети листа среди тёмных поленьев и каменной кладки, а вверх по диагонали летят золотистые искры, рассыпаясь мягким созвездием света над спокойным затенённым це",
+  "rhyme": "салютулечка",
+  "mood": "ликующе-нежное",
+  "concept": "Фейерверк нарисован россыпью мельчайших светящихся точек-пуантилей, расходящихся веерами из нижних углов листа, а в тихом тёмно-синем центре догорающие искры складываются в невесомое кружево, оставляя",
   "palette": [
-    "#241410",
-    "#d9731f",
-    "#ffe3b8"
+    "#0d1b3e",
+    "#ffd27a",
+    "#ff5c7a"
   ],
-  "style": "dusk",
+  "style": "aurora",
   "art": "rays",
-  "font": "lobster",
-  "anim": "glow",
+  "font": "marck",
+  "anim": "blur",
   "verse": [
-    "Пусть стужа за окном, ты — сердца греющая нега,",
-    "Моя родная Юлечка-каминулечка, любви безбрежность."
+    "Когда над миром вспыхнет свет торжественно и ярко,",
+    "Ты, Юлечка-салютулечка, — желаннее подарка."
   ],
   "verse_tts": [
-    "Пусть стужа за окном, ты — сердца греющая нега,",
-    "Моя родная +Юлечка, камин+улечка, любви безбрежность."
+    "Когда над миром вспыхнет свет торжественно и ярко,",
+    "Ты, +Юлечка, салют+улечка, — желаннее подарка."
   ],
-  "image": "art/2026-12-30.webp",
+  "image": "art/2026-12-31.webp",
   "video": "",
   "svg": "",
-  "scene": "(function(){\n  function hexToRgba(hex,a){\n    const h = hex.replace('#','');\n    const r = parseInt(h.substring(0,2),16);\n    const g = parseInt(h.substring(2,4),16);\n    const b = parseInt(h.substring(4,6),16);\n    return 'rgba('+r+','+g+','+b+','+a+')';\n  }\n  function rand(a,b){ return a+Math.random()*(b-a); }\n\n  const N = 60;\n  const particles = [];\n\n  function spawn(p){\n    const w = W(), h = H();\n    const left = Math.random() < 0.5;\n    p.x = left ? rand(0, w*0.26) : rand(w*0.74, w);\n    p.y = h*rand(0.80,1.08);\n    p.vx = rand(-0.12,0.12);\n    p.vy = rand(-0.38,-0.14);\n    p.r = rand(0.7,2.4);\n    p.life = 0;\n    p.maxLife = rand(200,420);\n    p.warm = Math.random() > 0.45;\n    p.trail = [];\n  }\n\n  for(let i=0;i<N;i++){\n    const p = {};\n    spawn(p);\n    p.life = Math.random()*p.maxLife;\n    particles.push(p);\n  }\n\n  let t = 0;\n\n  function frame(){\n    t += 1;\n    const w = W(), h = H();\n    ctx.clearRect(0,0,w,h);\n\n    const pulse = 0.5 + 0.5*Math.sin(t*0.018);\n    const grad = ctx.createRadialGradient(w*0.5, h*0.96, 10, w*0.5, h*0.96, w*0.95);\n    grad.addColorStop(0, hexToRgba(PALETTE[1], 0.10 + 0.05*pulse));\n    grad.addColorStop(1, hexToRgba(PALETTE[1], 0));\n    ctx.fillStyle = grad;\n    ctx.fillRect(0, h*0.55, w, h*0.45);\n\n    for(let i=0;i<particles.length;i++){\n      const p = particles[i];\n      p.life++;\n      if(p.life > p.maxLife){ spawn(p); }\n      p.x += p.vx + Math.sin((p.life+i)*0.025)*0.25;\n      p.y += p.vy;\n      p.trail.push({x:p.x,y:p.y});\n      if(p.trail.length > 7) p.trail.shift();\n\n      const lr = p.life / p.maxLife;\n      const alpha = Math.sin(Math.min(1,lr) * Math.PI) * 0.85;\n      const col = p.warm ? PALETTE[1] : PALETTE[2];\n\n      for(let j=0;j<p.trail.length;j++){\n        const tp = p.trail[j];\n        const a = alpha * (j/p.trail.length) * 0.45;\n        ctx.beginPath();\n        ctx.fillStyle = hexToRgba(col, a);\n        ctx.arc(tp.x, tp.y, p.r*(j/p.trail.length), 0, Math.PI*2);\n        ctx.fill();\n      }\n\n      ctx.beginPath();\n      ctx.shadowBlur = 7;\n      ctx.shadowColor = PALETTE[1];\n      ctx.fillStyle = hexToRgba(col, alpha);\n      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);\n      ctx.fill();\n      ctx.shadowBlur = 0;\n    }\n\n    requestAnimationFrame(frame);\n  }\n\n  requestAnimationFrame(frame);\n})();",
-  "date": "2026-12-30",
-  "audio": "audio/2026-12-30-a0d5c05990e0.mp3"
+  "scene": "",
+  "date": "2026-12-31",
+  "ball_scene": {
+    "world": "village",
+    "focus": "tree",
+    "air": "snow",
+    "sprite": [],
+    "seed": 2910342543,
+    "event": "eve"
+  },
+  "audio": "audio/2026-12-31-7d63e6341f7b.mp3"
 }
