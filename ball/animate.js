@@ -1,36 +1,26 @@
 // Animated layers are local code. The daily card can supply only validated data.
-let config, photo, word, palette;
+let config, photo, word, palette, decorations;
 const c=ctxOut;
 window.setup=async card=>{
  config=card.plan;word=card.word;palette=card.colors;
+ photo=null;
+ decorations=config.detail.map(line=>[line.slice(0,7),new Path2D(line.slice(7))]);
  if(card.photo){photo=new Image();photo.src=card.photo;await photo.decode()}
 };
 function rolling(a){
  const sea=config.world==='sea',meadow=config.world==='meadow',rand=rng(config.seed);
- const sky=g.createLinearGradient(0,0,0,118);
- const lunar=config.focus==='moon'&&!config.sprite.length;
- const stops=lunar?['#0d102e','#292055','#724477','#df8693']:[sea?'#11163a':'#231533',palette[0],palette[1],'#ffe0a4'];
- stops.forEach((x,j)=>sky.addColorStop(j/3,x));
- box(0,0,160,160,sky);
- for(let i=0;i<110;i++)alpha(g,.5+.48*cos(i+a*2),()=>box(rand()*160,rand()*86,1,1,'#fff8db'));
- if(!lunar){glow(g,98,93,53,'#ffbc55',.55);disk(98,93,15,'#ffe5a7')}
+ evening(a);
  for(let j=0;j<4;j++)for(let x=0;x<160;x++){
   let y=96+j*10+sin(x*.045+j*2+config.seed%25)*7+3*cos(x*.09+j*6);
   box(x,y,1,165-y,(meadow?['#73586a','#465062','#263f49','#142939']:['#ae5970','#793965','#40254f','#221636'])[j]);
-  if(!sea&&rand()<.09)pine(x,y,round(rand()*13+4),'#282043')
+  if(!sea&&!meadow&&rand()<.09)pine(x,y,round(rand()*13+4),'#282043')
  }
- if(sea){
-  let water=g.createLinearGradient(0,104,0,160);
-  water.addColorStop(0,'#76507a');water.addColorStop(1,'#10173b');box(0,104,160,60,water);
-  for(let i=0;i<230;i++){
-   let y=104+rand()*58,x=rand()*166;
-   alpha(g,.26+.16*sin(i+a*3),()=>box(x+4*sin(a*3+i),y,rand()*9+1,1,abs(x-98)<y*.11?'#ffcd7e':'#d198cd'))
-  }
- }else for(let i=0;i<150;i++){
-  let x=rand()*160,y=130+rand()*31,h=rand()*7,dx=sin(a*2+i*.02);
+ if(sea)ripples(a,104);
+ if(meadow)for(let i=0;i<230;i++){
+  let x=rand()*160,y=112+rand()*48,h=rand()*14,dx=sin(a*2+i*.02);
   box(x,y-h,1,h,'#376263');box(x+dx,y-h,2,2,['#ffcb90','#e47894','#fff2c3'][i%3])
  }
- c.imageSmoothingEnabled=false;c.drawImage(land,0,0,480,480);c.imageSmoothingEnabled=true
+ finishLand()
 }
 function tree(a){
  const rand=rng(config.seed);
@@ -75,9 +65,18 @@ function subject(a,show){
  let {focus,sprite}=config;
  if(focus==='tree'){tree(a);return}
  if(!sprite.length&&focus==='lanterns'){lanterns(a);return}
- const t=focus==='boat'&&!sprite.length?317+6*sin(a*3):132+84*show+7*sin(a*2);
- c.save();c.translate(240+(focus==='boat'?48:6)*sin(a),t);
- let z=.57+.43*show;c.scale(z,z);
+ const boat=focus==='boat'&&!sprite.length;
+ const observatory=config.world==='observatory';
+ const t=boat?339+5*sin(a*3):122+(observatory?15:69)*show+6*sin(a*2);
+ c.save();c.translate(240+(boat?48:6)*sin(a),t);
+ let z=.57+.43*show;
+ if(!boat){
+  if(config.motion==='swing')c.rotate(.23*sin(a*3));
+  if(config.motion==='orbit')c.translate(31*cos(a*2),14*sin(a*2));
+  if(config.motion==='pulse')z*=1+.11*sin(a*5)
+ }
+ if(observatory)z*=.84;
+ c.scale(z,z);
  glow(c,0,0,108,palette[2],.32);
  if(sprite.length){
   let colors=['','#291439',palette[1],palette[2],'#fffce6'];
@@ -153,8 +152,10 @@ window.frame=n=>{
  const a=tau*n/180,t=n/12,show=smooth((t-4.8)/1.6)*smooth((15-t)/1.5);
  if(photo)hearth(photo,a);
  else{
-  if(['village','lake'].includes(config.world))landscape(a,config.world==='lake');else rolling(a);
-  if(config.focus==='tree')bursts(a);
+  if(['village','lake'].includes(config.world))landscape(a,config.world==='lake');
+  else if(['meadow','sea','hills'].includes(config.world))rolling(a);
+  else newPlace(a);
+  if(config.event==='eve'||config.event==='newyear')bursts(a);
   subject(a,show)
  }
  atmosphere(a);

@@ -900,7 +900,8 @@ def main():
 Поле "rhyme": {json.dumps(poem["rhyme"], ensure_ascii=False)}
 Поле "verse": {json.dumps(poem["verse"], ensure_ascii=False)}
 """
-    direction = ball_plan.direction(recent)
+    scene_history = archive[-ball_plan.HISTORY:]
+    direction = ball_plan.direction(scene_history)
     prompt += calendar_lock + poem_lock + direction
     claude_prompt += calendar_lock + poem_lock + direction
 
@@ -923,12 +924,12 @@ def main():
                     "anim":      {"type": "string", "enum": ALLOWED_ANIMS},
                     "verse":     {"type": "array", "items": {"type": "string"}},
                     "concept":   {"type": "string"},
-                    "ball_scene": ball_plan.SCHEMA,
+                    "ball_scene": ball_plan.schema(scene_history),
                     "image_prompt": {"type": "string"},
                     "svg":       {"type": "string"},
                     "scene":     {"type": "string"},
                 },
-                "required": ["rhyme", "mood", "palette", "style", "art", "font", "anim", "verse", "concept", "image_prompt"],
+                "required": ["rhyme", "mood", "palette", "style", "art", "font", "anim", "verse", "concept", "image_prompt", "ball_scene"],
                 # Порядок генерации важен: сначала стих, из него — концепция, из неё — арт
                 "propertyOrdering": ["rhyme", "mood", "palette", "style", "art", "font", "anim",
                                      "verse", "concept", "ball_scene", "image_prompt", "svg", "scene"],
@@ -1034,7 +1035,9 @@ def main():
         "date": today_str,
     }
 
-    card["ball_scene"] = ball_plan.plan(card, result.get("ball_scene"))
+    scene = ball_plan.plan(card, result.get("ball_scene"), scene_history)
+    card["ball_scene"] = scene
+    log(f"Шар: {scene['world']} / {scene['sky']} / {scene['focus']}, слоёв рисунка {len(scene['detail'])}")
     # 5. Пишем сегодняшнюю открытку
     log("Пишу data.json / history.json / archive.json…")
     with open("data.json", "w", encoding="utf-8") as f:

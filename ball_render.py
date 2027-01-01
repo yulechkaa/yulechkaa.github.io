@@ -51,7 +51,7 @@ def render(card,path):
             browser=launch(p)
             page=browser.new_page(offline=True)
             page.route('**/*',lambda route: route.abort())
-            for js in ('paint.js','animate.js'):
+            for js in ('paint.js','places.js','animate.js'):
                 page.add_script_tag(path=str(ROOT/'ball'/js))
             page.evaluate('data=>window.setup(data)',dict(plan=cfg,word=word,colors=colors,photo=photo))
             for i in range(180):
@@ -92,5 +92,5 @@ def main():
     day=dt.date.fromisoformat(card['date'])
     publish(card,args.out,'today')
     if day.month==12 and day.day>=24:
-        publish({'date':f'{day.year+1}-01-01','rhyme':'С Новым годом!'},args.out,'midnight')
+        publish({'date':f'{day.year+1}-01-01','rhyme':'С Новым годом!','midnight':True},args.out,'midnight')
 if __name__=='__main__':main()

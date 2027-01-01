@@ -31,26 +31,7 @@ function pine(x,y,h,c,bright,snow){
 }
 function landscape(a,ice){
  const rand=rng(config.seed);
- const grad=g.createLinearGradient(0,0,0,120);
- let colors=ice?['#091531','#143359','#277b96','#9ae5ec']:['#100e2c','#38234f','#894362','#f99c64'];
- colors.forEach((v,i)=>grad.addColorStop(i/3,v));
- g.fillStyle=grad;g.fillRect(0,0,s,s);
- if(ice){
-   for(let x=0;x<160;x++){
-    let y=36+12*sin(x*.056+a)+6*cos(a+x*.09),l=20+24*(1+cos(x*.14+a))*.5;
-    let col=g.createLinearGradient(0,y-l,0,y+4);
-    col.addColorStop(0,'#62fbe000');col.addColorStop(.88,'#41f2c334');col.addColorStop(1,'#30ecf200');
-    box(x,y-l,1,l+5,col);
-   }
- }
- for(let j=0;j<135;j++){
-   let x=rand()*s,y=rand()*92,v=.6+.37*sin(j+a*(j%3+1));
-   alpha(g,v,()=>{box(x,y,1,1,'#f9f1cc');if(j%16===0&&v>.58)star(g,x+.5,y+.5,2,'#fff3cb')})
- }
- if(!ice&&(config.focus!=='moon'||config.sprite.length)){
-   glow(g,64,24,26,'#fba861',.36);disk(64,24,10,'#ffde9f');
-   disk(68,21,10,'#2a1e44');
- }
+ evening(a);
  // Three snow ridges and distant timberline.
  for(let j=0;j<3;j++){
   let noise=0;
@@ -107,9 +88,7 @@ function landscape(a,ice){
   for(let x of [0,8,19,25,39,125,137,147,156])pine(x,151,round(rand()*32+44),'#141329','#302042','#bf87a4');
   box(0,148,160,12,'#281837')
  }
- ctxOut.imageSmoothingEnabled=false;
- ctxOut.drawImage(land,0,0,S,S);
- ctxOut.imageSmoothingEnabled=true
+ finishLand()
 }
 function lanterns(a){
  let c=ctxOut;
