@@ -1,36 +1,36 @@
 {
-  "rhyme": "салютулечка",
-  "mood": "ликующе-нежное",
-  "concept": "Фейерверк нарисован россыпью мельчайших светящихся точек-пуантилей, расходящихся веерами из нижних углов листа, а в тихом тёмно-синем центре догорающие искры складываются в невесомое кружево, оставляя",
+  "rhyme": "снежкулечка",
+  "mood": "искристо-озорное",
+  "concept": "Макро-снежок сияет изнутри ледяным хрусталём, будто ёлочный шар, и окружён невесомым хороводом мерцающих огней-снежинок, а в центре листа остаётся тихая морозная пауза для слова дня.",
   "palette": [
-    "#0d1b3e",
-    "#ffd27a",
-    "#ff5c7a"
+    "#1b1f3b",
+    "#8fd9c4",
+    "#ffd166"
   ],
-  "style": "aurora",
+  "style": "frost",
   "art": "rays",
-  "font": "marck",
-  "anim": "blur",
+  "font": "caveat",
+  "anim": "wave",
   "verse": [
-    "Когда над миром вспыхнет свет торжественно и ярко,",
-    "Ты, Юлечка-салютулечка, — желаннее подарка."
+    "Когда январский день кружит в сугробах колких,",
+    "Ты, Юлечка-снежкулечка, сияешь ярче ёлки!"
   ],
   "verse_tts": [
-    "Когда над миром вспыхнет свет торжественно и ярко,",
-    "Ты, +Юлечка, салют+улечка, — желаннее подарка."
+    "Когда январский день кружит в сугробах колких,",
+    "Ты, +Юлечка, снежк+улечка, сияешь ярче ёлки!"
   ],
-  "image": "art/2026-12-31.webp",
+  "image": "",
   "video": "",
   "svg": "",
-  "scene": "",
-  "date": "2026-12-31",
+  "scene": "(function(){\n  function hexA(hex, a){\n    var c = hex.replace('#','');\n    var r = parseInt(c.substring(0,2),16);\n    var g = parseInt(c.substring(2,4),16);\n    var b = parseInt(c.substring(4,6),16);\n    return 'rgba('+r+','+g+','+b+','+a+')';\n  }\n\n  var flakesCount = 140;\n  var flakes = [];\n  for(var i=0;i<flakesCount;i++){\n    flakes.push({\n      x: Math.random()*W(),\n      y: Math.random()*H(),\n      r: Math.random()*2.5+0.8,\n      speed: Math.random()*0.6+0.2,\n      drift: Math.random()*0.5-0.25,\n      phase: Math.random()*Math.PI*2,\n      layer: Math.random()<0.5?0:1\n    });\n  }\n\n  var sparkleCount = 26;\n  var sparkles = [];\n  for(var j=0;j<sparkleCount;j++){\n    sparkles.push({\n      angle: (j/sparkleCount)*Math.PI*2,\n      radius: 110+Math.random()*30,\n      size: Math.random()*2+1.5,\n      speed: 0.002+Math.random()*0.002,\n      phase: Math.random()*Math.PI*2\n    });\n  }\n\n  var t=0;\n\n  function frame(){\n    t+=1;\n    var w=W(), h=H();\n    ctx.clearRect(0,0,w,h);\n\n    var ballX = w*0.72;\n    var ballY = h*0.74;\n    var ballR = Math.min(w,h)*0.17;\n\n    var glowGrad = ctx.createRadialGradient(ballX,ballY,ballR*0.2,ballX,ballY,ballR*2.2);\n    glowGrad.addColorStop(0, hexA(PALETTE[1],0.35));\n    glowGrad.addColorStop(1, hexA(PALETTE[1],0));\n    ctx.fillStyle = glowGrad;\n    ctx.beginPath();\n    ctx.arc(ballX,ballY,ballR*2.2,0,Math.PI*2);\n    ctx.fill();\n\n    var pulse = Math.sin(t*0.01)*0.04+1;\n    var r = ballR*pulse;\n    var ballGrad = ctx.createRadialGradient(ballX-r*0.3,ballY-r*0.3,r*0.1,ballX,ballY,r);\n    ballGrad.addColorStop(0, hexA(PALETTE[2],0.95));\n    ballGrad.addColorStop(0.55, hexA(PALETTE[1],0.85));\n    ballGrad.addColorStop(1, hexA(PALETTE[0],0.9));\n    ctx.save();\n    ctx.shadowColor = hexA(PALETTE[1],0.6);\n    ctx.shadowBlur = 40;\n    ctx.fillStyle = ballGrad;\n    ctx.beginPath();\n    ctx.arc(ballX,ballY,r,0,Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n\n    ctx.save();\n    ctx.globalAlpha=0.25;\n    ctx.strokeStyle = hexA(PALETTE[2],0.6);\n    ctx.lineWidth=1;\n    for(var k=0;k<6;k++){\n      var a = (k/6)*Math.PI*2 + t*0.0015;\n      ctx.beginPath();\n      ctx.moveTo(ballX,ballY);\n      ctx.lineTo(ballX+Math.cos(a)*r*0.95, ballY+Math.sin(a)*r*0.95);\n      ctx.stroke();\n    }\n    ctx.restore();\n\n    ctx.save();\n    ctx.globalAlpha=0.5;\n    ctx.fillStyle = hexA('#ffffff',0.6);\n    ctx.beginPath();\n    ctx.ellipse(ballX-r*0.32, ballY-r*0.32, r*0.18, r*0.1, -0.5,0,Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n\n    for(var s=0;s<sparkles.length;s++){\n      var sp = sparkles[s];\n      sp.angle += sp.speed;\n      var sx = ballX + Math.cos(sp.angle)*sp.radius*pulse;\n      var sy = ballY + Math.sin(sp.angle)*sp.radius*0.75*pulse;\n      var tw = Math.sin(t*0.05+sp.phase)*0.5+0.5;\n      ctx.save();\n      ctx.globalAlpha = 0.4+tw*0.6;\n      ctx.fillStyle = hexA(PALETTE[2],1);\n      ctx.shadowColor = hexA(PALETTE[2],0.8);\n      ctx.shadowBlur = 8;\n      ctx.beginPath();\n      ctx.arc(sx,sy,sp.size*(0.6+tw*0.6),0,Math.PI*2);\n      ctx.fill();\n      ctx.restore();\n    }\n\n    for(var f=0;f<flakes.length;f++){\n      var fl = flakes[f];\n      fl.y += fl.speed*(fl.layer?1.6:0.9);\n      fl.x += Math.sin(t*0.01+fl.phase)*0.3 + fl.drift;\n      if(fl.y> h+10){ fl.y=-10; fl.x=Math.random()*w; }\n      if(fl.x> w+10) fl.x=-10;\n      if(fl.x< -10) fl.x=w+10;\n\n      var alpha = fl.layer? 0.55:0.3;\n      ctx.save();\n      ctx.globalAlpha=alpha;\n      ctx.fillStyle = hexA(PALETTE[2],1);\n      ctx.beginPath();\n      ctx.arc(fl.x,fl.y,fl.r,0,Math.PI*2);\n      ctx.fill();\n      ctx.restore();\n    }\n\n    requestAnimationFrame(frame);\n  }\n\n  requestAnimationFrame(frame);\n})();",
+  "date": "2027-01-01",
   "ball_scene": {
     "world": "village",
     "focus": "tree",
     "air": "snow",
     "sprite": [],
-    "seed": 2910342543,
-    "event": "eve"
+    "seed": 1523259402,
+    "event": "newyear"
   },
-  "audio": "audio/2026-12-31-7d63e6341f7b.mp3"
+  "audio": "audio/2027-01-01-3bdc6bfe40f3.mp3"
 }
