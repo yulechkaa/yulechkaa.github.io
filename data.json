@@ -1,36 +1,44 @@
 {
-  "rhyme": "снежкулечка",
-  "mood": "искристо-озорное",
-  "concept": "Макро-снежок сияет изнутри ледяным хрусталём, будто ёлочный шар, и окружён невесомым хороводом мерцающих огней-снежинок, а в центре листа остаётся тихая морозная пауза для слова дня.",
+  "rhyme": "дрёмулечка",
+  "mood": "сонно-страстное",
+  "concept": "Медленное таяние кристаллических пластин льда сквозь слои полусонного тепла: верхняя половина листа — острые ледяные иголочки в глубоком фиолетово-чёрном воздухе ночи, нижняя — мягкое розовое свечение",
   "palette": [
-    "#1b1f3b",
-    "#8fd9c4",
-    "#ffd166"
+    "#2a1f3d",
+    "#e8b4d9",
+    "#fef5f0"
   ],
-  "style": "frost",
-  "art": "rays",
-  "font": "caveat",
-  "anim": "wave",
+  "style": "dawn",
+  "art": "orbits",
+  "font": "comfortaa",
+  "anim": "glow",
   "verse": [
-    "Когда январский день кружит в сугробах колких,",
-    "Ты, Юлечка-снежкулечка, сияешь ярче ёлки!"
+    "В тиши январской Юлечка-дрёмулечка вздохнёт,",
+    "И в сердце от любви растает хрупкий лёд."
   ],
   "verse_tts": [
-    "Когда январский день кружит в сугробах колких,",
-    "Ты, +Юлечка, снежк+улечка, сияешь ярче ёлки!"
+    "В тиши январской +Юлечка, дрём+улечка вздохнёт,",
+    "И в сердце от любви растает хрупкий лёд."
   ],
   "image": "",
   "video": "",
-  "svg": "",
-  "scene": "(function(){\n  function hexA(hex, a){\n    var c = hex.replace('#','');\n    var r = parseInt(c.substring(0,2),16);\n    var g = parseInt(c.substring(2,4),16);\n    var b = parseInt(c.substring(4,6),16);\n    return 'rgba('+r+','+g+','+b+','+a+')';\n  }\n\n  var flakesCount = 140;\n  var flakes = [];\n  for(var i=0;i<flakesCount;i++){\n    flakes.push({\n      x: Math.random()*W(),\n      y: Math.random()*H(),\n      r: Math.random()*2.5+0.8,\n      speed: Math.random()*0.6+0.2,\n      drift: Math.random()*0.5-0.25,\n      phase: Math.random()*Math.PI*2,\n      layer: Math.random()<0.5?0:1\n    });\n  }\n\n  var sparkleCount = 26;\n  var sparkles = [];\n  for(var j=0;j<sparkleCount;j++){\n    sparkles.push({\n      angle: (j/sparkleCount)*Math.PI*2,\n      radius: 110+Math.random()*30,\n      size: Math.random()*2+1.5,\n      speed: 0.002+Math.random()*0.002,\n      phase: Math.random()*Math.PI*2\n    });\n  }\n\n  var t=0;\n\n  function frame(){\n    t+=1;\n    var w=W(), h=H();\n    ctx.clearRect(0,0,w,h);\n\n    var ballX = w*0.72;\n    var ballY = h*0.74;\n    var ballR = Math.min(w,h)*0.17;\n\n    var glowGrad = ctx.createRadialGradient(ballX,ballY,ballR*0.2,ballX,ballY,ballR*2.2);\n    glowGrad.addColorStop(0, hexA(PALETTE[1],0.35));\n    glowGrad.addColorStop(1, hexA(PALETTE[1],0));\n    ctx.fillStyle = glowGrad;\n    ctx.beginPath();\n    ctx.arc(ballX,ballY,ballR*2.2,0,Math.PI*2);\n    ctx.fill();\n\n    var pulse = Math.sin(t*0.01)*0.04+1;\n    var r = ballR*pulse;\n    var ballGrad = ctx.createRadialGradient(ballX-r*0.3,ballY-r*0.3,r*0.1,ballX,ballY,r);\n    ballGrad.addColorStop(0, hexA(PALETTE[2],0.95));\n    ballGrad.addColorStop(0.55, hexA(PALETTE[1],0.85));\n    ballGrad.addColorStop(1, hexA(PALETTE[0],0.9));\n    ctx.save();\n    ctx.shadowColor = hexA(PALETTE[1],0.6);\n    ctx.shadowBlur = 40;\n    ctx.fillStyle = ballGrad;\n    ctx.beginPath();\n    ctx.arc(ballX,ballY,r,0,Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n\n    ctx.save();\n    ctx.globalAlpha=0.25;\n    ctx.strokeStyle = hexA(PALETTE[2],0.6);\n    ctx.lineWidth=1;\n    for(var k=0;k<6;k++){\n      var a = (k/6)*Math.PI*2 + t*0.0015;\n      ctx.beginPath();\n      ctx.moveTo(ballX,ballY);\n      ctx.lineTo(ballX+Math.cos(a)*r*0.95, ballY+Math.sin(a)*r*0.95);\n      ctx.stroke();\n    }\n    ctx.restore();\n\n    ctx.save();\n    ctx.globalAlpha=0.5;\n    ctx.fillStyle = hexA('#ffffff',0.6);\n    ctx.beginPath();\n    ctx.ellipse(ballX-r*0.32, ballY-r*0.32, r*0.18, r*0.1, -0.5,0,Math.PI*2);\n    ctx.fill();\n    ctx.restore();\n\n    for(var s=0;s<sparkles.length;s++){\n      var sp = sparkles[s];\n      sp.angle += sp.speed;\n      var sx = ballX + Math.cos(sp.angle)*sp.radius*pulse;\n      var sy = ballY + Math.sin(sp.angle)*sp.radius*0.75*pulse;\n      var tw = Math.sin(t*0.05+sp.phase)*0.5+0.5;\n      ctx.save();\n      ctx.globalAlpha = 0.4+tw*0.6;\n      ctx.fillStyle = hexA(PALETTE[2],1);\n      ctx.shadowColor = hexA(PALETTE[2],0.8);\n      ctx.shadowBlur = 8;\n      ctx.beginPath();\n      ctx.arc(sx,sy,sp.size*(0.6+tw*0.6),0,Math.PI*2);\n      ctx.fill();\n      ctx.restore();\n    }\n\n    for(var f=0;f<flakes.length;f++){\n      var fl = flakes[f];\n      fl.y += fl.speed*(fl.layer?1.6:0.9);\n      fl.x += Math.sin(t*0.01+fl.phase)*0.3 + fl.drift;\n      if(fl.y> h+10){ fl.y=-10; fl.x=Math.random()*w; }\n      if(fl.x> w+10) fl.x=-10;\n      if(fl.x< -10) fl.x=w+10;\n\n      var alpha = fl.layer? 0.55:0.3;\n      ctx.save();\n      ctx.globalAlpha=alpha;\n      ctx.fillStyle = hexA(PALETTE[2],1);\n      ctx.beginPath();\n      ctx.arc(fl.x,fl.y,fl.r,0,Math.PI*2);\n      ctx.fill();\n      ctx.restore();\n    }\n\n    requestAnimationFrame(frame);\n  }\n\n  requestAnimationFrame(frame);\n})();",
-  "date": "2027-01-01",
+  "svg": "<svg viewBox=\"0 0 1000 1000\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"glow1\" cx=\"50%\" cy=\"50%\"><stop offset=\"0%\" style=\"stop-color:#fef5f0;stop-opacity:0.8\"/><stop offset=\"100%\" style=\"stop-color:#e8b4d9;stop-opacity:0\"/></radialGradient><radialGradient id=\"glow2\" cx=\"50%\" cy=\"50%\"><stop offset=\"0%\" style=\"stop-color:#e8b4d9;stop-opacity:0.6\"/><stop offset=\"100%\" style=\"stop-color:#2a1f3d;stop-opacity:0\"/></radialGradient><filter id=\"blur1\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"3\"/></filter><filter id=\"blur2\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"2\"/></filter></defs><g id=\"nightsky\"><rect width=\"1000\" height=\"500\" fill=\"#2a1f3d\"/><circle cx=\"500\" cy=\"500\" r=\"400\" fill=\"url(#glow1)\" opacity=\"0.3\"/></g><g id=\"ice-upper\" filter=\"url(#blur2)\"><g id=\"crystal1\"><path d=\"M 200 150 L 180 200 L 220 200 Z\" stroke=\"#e8b4d9\" stroke-width=\"2\" fill=\"none\" opacity=\"0.7\"/><path d=\"M 200 160 L 185 185 L 215 185 Z\" stroke=\"#fef5f0\" stroke-width=\"1\" fill=\"none\" opacity=\"0.5\"/><animateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 200 180; 360 200 180\" dur=\"25s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0.5;0.8;0.5\" dur=\"4s\" repeatCount=\"indefinite\"/></g><g id=\"crystal2\"><path d=\"M 750 120 L 720 180 L 780 180 Z\" stroke=\"#e8b4d9\" stroke-width=\"2.5\" fill=\"none\" opacity=\"0.6\"/><path d=\"M 750 140 L 730 165 L 770 165 Z\" stroke=\"#fef5f0\" stroke-width=\"1\" fill=\"none\" opacity=\"0.4\"/><animateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 750 150; -360 750 150\" dur=\"30s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0.6;0.9;0.6\" dur=\"5s\" begin=\"1s\" repeatCount=\"indefinite\"/></g><g id=\"crystal3\"><path d=\"M 450 100 L 410 170 L 490 170 Z\" stroke=\"#e8b4d9\" stroke-width=\"2\" fill=\"none\" opacity=\"0.65\"/><path d=\"M 450 130 L 425 160 L 475 160 Z\" stroke=\"#fef5f0\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.45\"/><animateTransform attributeName=\"transform\" type=\"rotate\" values=\"0 450 130; 360 450 130\" dur=\"28s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0.65;0.85;0.65\" dur=\"4.5s\" begin=\"0.5s\" repeatCount=\"indefinite\"/></g><g id=\"ice-needles\"><path d=\"M 300 80 L 300 220\" stroke=\"#e8b4d9\" stroke-width=\"1.5\" opacity=\"0.4\"/><animate attributeName=\"opacity\" values=\"0.4;0.7;0.4\" dur=\"3s\" repeatCount=\"indefinite\"/></g><g id=\"ice-needles2\"><path d=\"M 600 90 L 600 230\" stroke=\"#e8b4d9\" stroke-width=\"1\" opacity=\"0.35\"/><animate attributeName=\"opacity\" values=\"0.35;0.65;0.35\" dur=\"3.5s\" begin=\"0.8s\" repeatCount=\"indefinite\"/></g><g id=\"ice-needles3\"><path d=\"M 850 110 L 850 240\" stroke=\"#fef5f0\" stroke-width=\"1\" opacity=\"0.3\"/><animate attributeName=\"opacity\" values=\"0.3;0.6;0.3\" dur=\"4s\" begin=\"1.2s\" repeatCount=\"indefinite\"/></g></g><g id=\"melting-zone\" filter=\"url(#blur1)\"><g id=\"drop1\"><circle cx=\"250\" cy=\"500\" r=\"8\" fill=\"#e8b4d9\" opacity=\"0.5\"/><animateMotion dur=\"6s\" repeatCount=\"indefinite\"><mpath href=\"#path-drop1\"/></animateMotion><path id=\"path-drop1\" d=\"M 250 350 Q 245 420 250 500\" fill=\"none\" display=\"none\"/><animate attributeName=\"r\" values=\"8;5;3\" dur=\"6s\" repeatCount=\"indefinite\"/></g><g id=\"drop2\"><circle cx=\"700\" cy=\"480\" r=\"6\" fill=\"#fef5f0\" opacity=\"0.4\"/><animateMotion dur=\"5.5s\" begin=\"1s\" repeatCount=\"indefinite\"><mpath href=\"#path-drop2\"/></animateMotion><path id=\"path-drop2\" d=\"M 700 300 Q 710 400 700 520\" fill=\"none\" display=\"none\"/><animate attributeName=\"r\" values=\"6;4;2\" dur=\"5.5s\" begin=\"1s\" repeatCount=\"indefinite\"/></g><g id=\"drop3\"><circle cx=\"450\" cy=\"510\" r=\"7\" fill=\"#e8b4d9\" opacity=\"0.45\"/><animateMotion dur=\"6.5s\" begin=\"0.5s\" repeatCount=\"indefinite\"><mpath href=\"#path-drop3\"/></animateMotion><path id=\"path-drop3\" d=\"M 450 320 Q 455 410 450 540\" fill=\"none\" display=\"none\"/><animate attributeName=\"r\" values=\"7;4;2\" dur=\"6.5s\" begin=\"0.5s\" repeatCount=\"indefinite\"/></g></g><g id=\"vapor-field\"><circle cx=\"500\" cy=\"650\" r=\"300\" fill=\"url(#glow1)\" opacity=\"0.4\"/><animate attributeName=\"r\" values=\"300;350;300\" dur=\"8s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0.3;0.6;0.3\" dur=\"8s\" repeatCount=\"indefinite\"/></g><g id=\"warm-glow\"><circle cx=\"500\" cy=\"700\" r=\"250\" fill=\"#e8b4d9\" opacity=\"0.2\"/><animate attributeName=\"opacity\" values=\"0.15;0.35;0.15\" dur=\"6s\" repeatCount=\"indefinite\"/></g><g id=\"heart-mist\"><g opacity=\"0.3\"><path d=\"M 500 600 Q 480 580 470 600 Q 470 620 500 645 Q 530 620 530 600 Q 520 580 500 600 Z\" fill=\"#fef5f0\" stroke=\"#e8b4d9\" stroke-width=\"0.5\"/><animate attributeName=\"opacity\" values=\"0.1;0.4;0.1\" dur=\"7s\" repeatCount=\"indefinite\"/></g></g></svg>",
+  "scene": "",
+  "date": "2027-01-02",
   "ball_scene": {
-    "world": "village",
-    "focus": "tree",
-    "air": "snow",
+    "world": "lake",
+    "sky": "twilight",
+    "focus": "crystal",
+    "air": "fireflies",
+    "motion": "pulse",
     "sprite": [],
-    "seed": 1523259402,
-    "event": "newyear"
+    "detail": [
+      "#d4a8d9 M15 125 L25 105 L20 120 Z",
+      "#e8b4d9 M140 120 L155 95 L150 115 Z",
+      "#fef5f0 M18 118 L22 112 L20 117 Z",
+      "#fef5f0 M148 110 L152 105 L150 110 Z"
+    ],
+    "seed": 772780356,
+    "event": ""
   },
-  "audio": "audio/2027-01-01-3bdc6bfe40f3.mp3"
+  "audio": "audio/2027-01-02-620c25689cf2.mp3"
 }
